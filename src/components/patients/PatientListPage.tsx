@@ -33,6 +33,7 @@ import { Button } from '@/design-system/components/forms/Button';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { PatientStatusBadge } from '@/design-system/components/healthcare/PatientStatusBadge';
 import { UrgencyIndicator } from '@/design-system/components/healthcare/UrgencyIndicator';
+import { ModernPatientCard } from './ModernPatientCard';
 import { usePatients } from '@/hooks/usePatients';
 import { calculateAge, formatDate, formatPhoneNumber } from '@/lib/utils';
 import { Patient } from '@/types/patient';
@@ -61,61 +62,64 @@ function PatientCard({ patient }: PatientCardProps) {
   const status = patient.medicalInfo?.status || 'inactive';
 
   return (
-    <div className="bg-white rounded-lg border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow">
+    <div className='bg-white rounded-lg border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow'>
       {/* Patient Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-12 h-12 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center">
-            <span className="text-primary-700 font-semibold text-lg">
-              {patient.firstName[0]}{patient.lastName[0]}
+      <div className='flex items-start justify-between mb-4'>
+        <div className='flex items-center space-x-3'>
+          <div className='w-12 h-12 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center'>
+            <span className='text-primary-700 font-semibold text-lg'>
+              {patient.firstName[0]}
+              {patient.lastName[0]}
             </span>
           </div>
           <div>
-            <h3 className="font-semibold text-neutral-900 text-lg">
+            <h3 className='font-semibold text-neutral-900 text-lg'>
               {patient.firstName} {patient.lastName}
             </h3>
-            <p className="text-sm text-neutral-500">
+            <p className='text-sm text-neutral-500'>
               {age > 0 ? `${age} years old` : 'Age unknown'}
             </p>
           </div>
         </div>
-        <PatientStatusBadge status={status} size="sm" />
+        <PatientStatusBadge status={status} size='sm' />
       </div>
 
       {/* Patient Details */}
-      <div className="space-y-2 mb-4">
-        <div className="flex items-center text-sm text-neutral-600">
-          <Mail className="w-4 h-4 mr-2 text-neutral-400 flex-shrink-0" />
-          <span className="truncate">{patient.email}</span>
+      <div className='space-y-2 mb-4'>
+        <div className='flex items-center text-sm text-neutral-600'>
+          <Mail className='w-4 h-4 mr-2 text-neutral-400 flex-shrink-0' />
+          <span className='truncate'>{patient.email}</span>
         </div>
-        <div className="flex items-center text-sm text-neutral-600">
-          <Phone className="w-4 h-4 mr-2 text-neutral-400 flex-shrink-0" />
+        <div className='flex items-center text-sm text-neutral-600'>
+          <Phone className='w-4 h-4 mr-2 text-neutral-400 flex-shrink-0' />
           <span>{formatPhoneNumber(patient.phone)}</span>
         </div>
-        <div className="flex items-center text-sm text-neutral-600">
-          <Calendar className="w-4 h-4 mr-2 text-neutral-400 flex-shrink-0" />
+        <div className='flex items-center text-sm text-neutral-600'>
+          <Calendar className='w-4 h-4 mr-2 text-neutral-400 flex-shrink-0' />
           <span>
-            {lastVisit ? `Last visit: ${formatDate(lastVisit)}` : 'No visits recorded'}
+            {lastVisit
+              ? `Last visit: ${formatDate(lastVisit)}`
+              : 'No visits recorded'}
           </span>
         </div>
       </div>
 
       {/* Actions */}
-      <div className="flex space-x-2 pt-4 border-t border-neutral-100">
-        <Link href={`/patients/${patient.id}`} className="flex-1">
-          <Button variant="outline" size="sm" className="w-full">
-            <Eye className="w-4 h-4 mr-1" />
+      <div className='flex space-x-2 pt-4 border-t border-neutral-100'>
+        <Link href={`/patients/${patient.id}`} className='flex-1'>
+          <Button variant='outline' size='sm' className='w-full'>
+            <Eye className='w-4 h-4 mr-1' />
             View
           </Button>
         </Link>
-        <Link href={`/patients/${patient.id}/edit`} className="flex-1">
-          <Button variant="outline" size="sm" className="w-full">
-            <Edit className="w-4 h-4 mr-1" />
+        <Link href={`/patients/${patient.id}/edit`} className='flex-1'>
+          <Button variant='outline' size='sm' className='w-full'>
+            <Edit className='w-4 h-4 mr-1' />
             Edit
           </Button>
         </Link>
-        <Button variant="ghost" size="sm" className="px-3">
-          <MoreHorizontal className="w-4 h-4" />
+        <Button variant='ghost' size='sm' className='px-3'>
+          <MoreHorizontal className='w-4 h-4' />
         </Button>
       </div>
     </div>
@@ -127,67 +131,73 @@ function PatientRow({ patient }: PatientCardProps) {
   const age = calculateAge(patient.dateOfBirth);
   const lastVisit = patient.medicalInfo?.lastVisit;
   const status = patient.medicalInfo?.status || 'inactive';
-  const urgencyLevel = status === 'critical' ? 'critical' : status === 'active' ? 'urgent' : 'normal';
+  const urgencyLevel =
+    status === 'critical'
+      ? 'critical'
+      : status === 'active'
+      ? 'urgent'
+      : 'normal';
 
   return (
-    <tr className="border-b border-neutral-100 hover:bg-neutral-25 transition-colors">
+    <tr className='border-b border-neutral-100 hover:bg-neutral-25 transition-colors'>
       {/* Urgency Indicator */}
-      <td className="px-6 py-4 w-4">
-        <UrgencyIndicator level={urgencyLevel} variant="dot" size="sm" />
+      <td className='px-6 py-4 w-4'>
+        <UrgencyIndicator level={urgencyLevel} variant='dot' size='sm' />
       </td>
-      
+
       {/* Patient Info */}
-      <td className="px-6 py-4">
-        <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center">
-            <span className="text-primary-700 font-medium text-sm">
-              {patient.firstName[0]}{patient.lastName[0]}
+      <td className='px-6 py-4'>
+        <div className='flex items-center space-x-3'>
+          <div className='w-10 h-10 bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center'>
+            <span className='text-primary-700 font-medium text-sm'>
+              {patient.firstName[0]}
+              {patient.lastName[0]}
             </span>
           </div>
           <div>
-            <div className="font-medium text-neutral-900">
+            <div className='font-medium text-neutral-900'>
               {patient.firstName} {patient.lastName}
             </div>
-            <div className="text-sm text-neutral-500">{patient.email}</div>
+            <div className='text-sm text-neutral-500'>{patient.email}</div>
           </div>
         </div>
       </td>
 
       {/* Age */}
-      <td className="px-6 py-4 text-sm text-neutral-900">
+      <td className='px-6 py-4 text-sm text-neutral-900'>
         {age > 0 ? `${age} years` : 'Unknown'}
       </td>
 
       {/* Last Visit */}
-      <td className="px-6 py-4 text-sm text-neutral-600">
+      <td className='px-6 py-4 text-sm text-neutral-600'>
         {lastVisit ? formatDate(lastVisit) : 'No visits'}
       </td>
 
       {/* Status */}
-      <td className="px-6 py-4">
-        <PatientStatusBadge status={status} size="sm" />
+      <td className='px-6 py-4'>
+        <PatientStatusBadge status={status} size='sm' />
       </td>
 
       {/* Contact */}
-      <td className="px-6 py-4 text-sm text-neutral-600">
+      <td className='px-6 py-4 text-sm text-neutral-600'>
         {formatPhoneNumber(patient.phone)}
       </td>
 
       {/* Actions */}
-      <td className="px-6 py-4">
-        <div className="flex items-center space-x-1">
+      <td className='px-6 py-4'>
+        <div className='flex items-center space-x-1'>
           <Link href={`/patients/${patient.id}`}>
-            <Button variant="ghost" size="sm" className="p-1">
-              <Eye className="w-4 h-4" />
+            <Button variant='ghost' size='sm' className='p-1'>
+              <Eye className='w-4 h-4' />
             </Button>
           </Link>
           <Link href={`/patients/${patient.id}/edit`}>
-            <Button variant="ghost" size="sm" className="p-1">
-              <Edit className="w-4 h-4" />
+            <Button variant='ghost' size='sm' className='p-1'>
+              <Edit className='w-4 h-4' />
             </Button>
           </Link>
-          <Button variant="ghost" size="sm" className="p-1">
-            <MoreHorizontal className="w-4 h-4" />
+          <Button variant='ghost' size='sm' className='p-1'>
+            <MoreHorizontal className='w-4 h-4' />
           </Button>
         </div>
       </td>
@@ -208,20 +218,22 @@ function SortHeader({ field, label, sortConfig, onSort }: SortHeaderProps) {
   const direction = isActive ? sortConfig.direction : 'asc';
 
   return (
-    <th 
-      className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider cursor-pointer hover:text-neutral-700 transition-colors"
+    <th
+      className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider cursor-pointer hover:text-neutral-800 transition-all duration-200 hover:bg-blue-50/50'
       onClick={() => onSort(field)}
     >
-      <div className="flex items-center space-x-1">
-        <span>{label}</span>
+      <div className='flex items-center space-x-1'>
+        <span className={cn(isActive && 'text-blue-700')}>{label}</span>
         {isActive ? (
           direction === 'asc' ? (
-            <SortAsc className="w-4 h-4" />
+            <SortAsc className='w-4 h-4 text-blue-600' />
           ) : (
-            <SortDesc className="w-4 h-4" />
+            <SortDesc className='w-4 h-4 text-blue-600' />
           )
         ) : (
-          <div className="w-4 h-4" />
+          <div className='w-4 h-4 opacity-30'>
+            <SortAsc className='w-4 h-4' />
+          </div>
         )}
       </div>
     </th>
@@ -237,37 +249,43 @@ interface PaginationProps {
   itemsPerPage: number;
 }
 
-function Pagination({ currentPage, totalPages, onPageChange, totalItems, itemsPerPage }: PaginationProps) {
+function Pagination({
+  currentPage,
+  totalPages,
+  onPageChange,
+  totalItems,
+  itemsPerPage
+}: PaginationProps) {
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   return (
-    <div className="flex items-center justify-between px-6 py-3 bg-white border-t border-neutral-200">
-      <div className="text-sm text-neutral-500">
+    <div className='flex items-center justify-between px-6 py-3 bg-white border-t border-neutral-200'>
+      <div className='text-sm text-neutral-500'>
         Showing {startItem} to {endItem} of {totalItems} patients
       </div>
-      <div className="flex items-center space-x-2">
+      <div className='flex items-center space-x-2'>
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
-          className="px-3"
+          className='px-3'
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className='w-4 h-4' />
         </Button>
-        
+
         {/* Page Numbers */}
-        <div className="flex items-center space-x-1">
+        <div className='flex items-center space-x-1'>
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
             const page = i + 1;
             return (
               <Button
                 key={page}
-                variant={currentPage === page ? "default" : "ghost"}
-                size="sm"
+                variant={currentPage === page ? 'default' : 'ghost'}
+                size='sm'
                 onClick={() => onPageChange(page)}
-                className="px-3"
+                className='px-3'
               >
                 {page}
               </Button>
@@ -275,12 +293,12 @@ function Pagination({ currentPage, totalPages, onPageChange, totalItems, itemsPe
           })}
           {totalPages > 5 && (
             <>
-              <span className="text-neutral-400">...</span>
+              <span className='text-neutral-400'>...</span>
               <Button
-                variant={currentPage === totalPages ? "default" : "ghost"}
-                size="sm"
+                variant={currentPage === totalPages ? 'default' : 'ghost'}
+                size='sm'
                 onClick={() => onPageChange(totalPages)}
-                className="px-3"
+                className='px-3'
               >
                 {totalPages}
               </Button>
@@ -289,13 +307,13 @@ function Pagination({ currentPage, totalPages, onPageChange, totalItems, itemsPe
         </div>
 
         <Button
-          variant="outline"
-          size="sm"
+          variant='outline'
+          size='sm'
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
-          className="px-3"
+          className='px-3'
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className='w-4 h-4' />
         </Button>
       </div>
     </div>
@@ -337,17 +355,21 @@ export function PatientListPage() {
     // Apply search
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      result = result.filter(patient => 
-        `${patient.firstName} ${patient.lastName}`.toLowerCase().includes(query) ||
-        patient.email.toLowerCase().includes(query) ||
-        patient.phone.includes(query)
+      result = result.filter(
+        (patient) =>
+          `${patient.firstName} ${patient.lastName}`
+            .toLowerCase()
+            .includes(query) ||
+          patient.email.toLowerCase().includes(query) ||
+          patient.phone.includes(query)
       );
     }
 
     // Apply status filter
     if (statusFilter !== 'all') {
-      result = result.filter(patient => 
-        (patient.medicalInfo?.status || 'inactive') === statusFilter
+      result = result.filter(
+        (patient) =>
+          (patient.medicalInfo?.status || 'inactive') === statusFilter
       );
     }
 
@@ -375,8 +397,16 @@ export function PatientListPage() {
           break;
         case 'status':
           const statusPriority = { critical: 3, active: 2, inactive: 1 };
-          aValue = statusPriority[(a.medicalInfo?.status as keyof typeof statusPriority) || 'inactive'];
-          bValue = statusPriority[(b.medicalInfo?.status as keyof typeof statusPriority) || 'inactive'];
+          aValue =
+            statusPriority[
+              (a.medicalInfo?.status as keyof typeof statusPriority) ||
+                'inactive'
+            ];
+          bValue =
+            statusPriority[
+              (b.medicalInfo?.status as keyof typeof statusPriority) ||
+                'inactive'
+            ];
           break;
         case 'createdAt':
           aValue = new Date(a.createdAt);
@@ -401,9 +431,10 @@ export function PatientListPage() {
 
   // Handle sorting
   const handleSort = (field: SortField) => {
-    setSortConfig(prev => ({
+    setSortConfig((prev) => ({
       field,
-      direction: prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc'
+      direction:
+        prev.field === field && prev.direction === 'asc' ? 'desc' : 'asc'
     }));
   };
 
@@ -414,17 +445,17 @@ export function PatientListPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between'>
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Patients</h1>
-            <p className="text-neutral-600">Loading patient data...</p>
+            <h1 className='text-2xl font-bold text-neutral-900'>Patients</h1>
+            <p className='text-neutral-600'>Loading patient data...</p>
           </div>
         </div>
-        <div className="bg-white rounded-lg border border-neutral-200 p-8">
-          <div className="animate-pulse space-y-4">
+        <div className='bg-white rounded-lg border border-neutral-200 p-8'>
+          <div className='animate-pulse space-y-4'>
             {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-16 bg-neutral-100 rounded" />
+              <div key={i} className='h-16 bg-neutral-100 rounded' />
             ))}
           </div>
         </div>
@@ -434,18 +465,24 @@ export function PatientListPage() {
 
   if (error) {
     return (
-      <div className="space-y-6">
-        <div className="flex items-center justify-between">
+      <div className='space-y-6'>
+        <div className='flex items-center justify-between'>
           <div>
-            <h1 className="text-2xl font-bold text-neutral-900">Patients</h1>
-            <p className="text-neutral-600">Manage and monitor all patients in your healthcare facility.</p>
+            <h1 className='text-2xl font-bold text-neutral-900'>Patients</h1>
+            <p className='text-neutral-600'>
+              Manage and monitor all patients in your healthcare facility.
+            </p>
           </div>
         </div>
-        <div className="bg-white rounded-lg border border-neutral-200 p-8">
-          <div className="text-center">
-            <Activity className="w-12 h-12 text-red-500 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-neutral-900 mb-2">Error Loading Patients</h3>
-            <p className="text-neutral-600 mb-4">There was an error loading patient data. Please try again.</p>
+        <div className='bg-white rounded-lg border border-neutral-200 p-8'>
+          <div className='text-center'>
+            <Activity className='w-12 h-12 text-red-500 mx-auto mb-4' />
+            <h3 className='text-lg font-semibold text-neutral-900 mb-2'>
+              Error Loading Patients
+            </h3>
+            <p className='text-neutral-600 mb-4'>
+              There was an error loading patient data. Please try again.
+            </p>
             <Button onClick={() => window.location.reload()}>Retry</Button>
           </div>
         </div>
@@ -454,73 +491,107 @@ export function PatientListPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className='space-y-6'>
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-neutral-900">Patients</h1>
-          <p className="text-neutral-600">
-            Manage and monitor all patients in your healthcare facility.
-          </p>
-        </div>
-        
-        <div className="flex items-center space-x-3">
-          <Link href="/patients/new">
-            <Button className="flex items-center space-x-2">
-              <Plus className="w-4 h-4" />
-              <span>Add Patient</span>
+      <div className='bg-gradient-to-r from-white via-blue-50/30 to-white rounded-2xl border border-blue-100/50 p-6 shadow-sm'>
+        <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4'>
+          <div>
+            <h1 className='text-3xl font-bold bg-gradient-to-r from-neutral-900 to-neutral-700 bg-clip-text text-transparent'>
+              Patient Management
+            </h1>
+            <p className='text-neutral-600 font-medium mt-1'>
+              Comprehensive healthcare patient monitoring and management system
+            </p>
+            <div className='flex items-center space-x-4 mt-3'>
+              <div className='flex items-center space-x-2'>
+                <div className='w-2 h-2 bg-green-500 rounded-full animate-pulse'></div>
+                <span className='text-sm font-medium text-neutral-600'>
+                  {patients.length} Total Patients
+                </span>
+              </div>
+              <div className='flex items-center space-x-2'>
+                <div className='w-2 h-2 bg-blue-500 rounded-full'></div>
+                <span className='text-sm font-medium text-neutral-600'>
+                  {filteredPatients.length} Showing
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className='flex items-center space-x-3'>
+            <Link href='/patients/new'>
+              <Button className='flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/25 font-semibold'>
+                <Plus className='w-4 h-4' />
+                <span>Add Patient</span>
+              </Button>
+            </Link>
+
+            <Button
+              variant='outline'
+              className='flex items-center space-x-2 border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold'
+            >
+              <Download className='w-4 h-4' />
+              <span>Export</span>
             </Button>
-          </Link>
-          
-          <Button variant="outline" className="flex items-center space-x-2">
-            <Download className="w-4 h-4" />
-            <span>Export</span>
-          </Button>
+          </div>
         </div>
       </div>
 
       {/* Controls */}
-      <div className="bg-white rounded-lg border border-neutral-200 p-6">
-        <div className="flex flex-col lg:flex-row gap-4">
+      <div className='bg-white rounded-2xl border border-neutral-200/60 shadow-sm p-6'>
+        <div className='flex flex-col lg:flex-row gap-4'>
           {/* Search */}
-          <div className="flex-1">
-            <SearchInput
-              placeholder="Search patients by name, email, or phone..."
-              value={localSearchQuery}
-              onChange={setLocalSearchQuery}
-              className="w-full bg-white border-neutral-200 focus:border-primary-500 focus:ring-primary-500 font-medium"
-            />
+          <div className='flex-1'>
+            <div className='relative'>
+              <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400' />
+              <SearchInput
+                placeholder='Search patients by name, email, phone, or ID...'
+                value={localSearchQuery}
+                onChange={setLocalSearchQuery}
+                className='w-full pl-11 bg-gradient-to-r from-neutral-50 to-white border-neutral-200 focus:border-blue-400 focus:ring-blue-400/20 font-medium rounded-xl h-12 shadow-inner'
+              />
+            </div>
           </div>
 
           {/* Status Filter */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className="px-3 py-2 border border-neutral-200 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 bg-white"
+            className='px-4 py-3 border border-neutral-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 bg-gradient-to-r from-neutral-50 to-white shadow-inner min-w-[140px]'
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="critical">Critical</option>
+            <option value='all'>All Status</option>
+            <option value='active'>Active</option>
+            <option value='inactive'>Inactive</option>
+            <option value='critical'>Critical</option>
           </select>
 
           {/* View Mode Toggle */}
-          <div className="flex border border-neutral-200 rounded-lg">
+          <div className='flex bg-neutral-100 rounded-xl p-1 shadow-inner'>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
-              size="sm"
+              size='sm'
               onClick={() => setViewMode('list')}
-              className="rounded-r-none border-r-0"
+              className={cn(
+                'rounded-lg font-semibold transition-all duration-200',
+                viewMode === 'list'
+                  ? 'bg-white shadow-sm text-neutral-800'
+                  : 'text-neutral-600 hover:text-neutral-800'
+              )}
             >
-              <List className="w-4 h-4" />
+              <List className='w-4 h-4' />
             </Button>
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
-              size="sm"
+              size='sm'
               onClick={() => setViewMode('grid')}
-              className="rounded-l-none"
+              className={cn(
+                'rounded-lg font-semibold transition-all duration-200',
+                viewMode === 'grid'
+                  ? 'bg-white shadow-sm text-neutral-800'
+                  : 'text-neutral-600 hover:text-neutral-800'
+              )}
             >
-              <Grid className="w-4 h-4" />
+              <Grid className='w-4 h-4' />
             </Button>
           </div>
         </div>
@@ -528,31 +599,32 @@ export function PatientListPage() {
 
       {/* Patient List/Grid */}
       {sortedPatients.length === 0 ? (
-        <div className="bg-white rounded-lg border border-neutral-200 p-12 text-center">
-          <User className="w-12 h-12 text-neutral-400 mx-auto mb-4" />
-          <h3 className="text-lg font-semibold text-neutral-900 mb-2">
-            {searchQuery || statusFilter !== 'all' ? 'No patients found' : 'No patients yet'}
+        <div className='bg-white rounded-lg border border-neutral-200 p-12 text-center'>
+          <User className='w-12 h-12 text-neutral-400 mx-auto mb-4' />
+          <h3 className='text-lg font-semibold text-neutral-900 mb-2'>
+            {searchQuery || statusFilter !== 'all'
+              ? 'No patients found'
+              : 'No patients yet'}
           </h3>
-          <p className="text-neutral-600 mb-4">
-            {searchQuery || statusFilter !== 'all' 
+          <p className='text-neutral-600 mb-4'>
+            {searchQuery || statusFilter !== 'all'
               ? 'Try adjusting your search criteria or filters.'
-              : 'Get started by adding your first patient to the system.'
-            }
+              : 'Get started by adding your first patient to the system.'}
           </p>
           {searchQuery || statusFilter !== 'all' ? (
-            <Button 
+            <Button
               onClick={() => {
                 setLocalSearchQuery('');
                 setStatusFilter('all');
-              }} 
-              variant="outline"
+              }}
+              variant='outline'
             >
               Clear filters
             </Button>
           ) : (
-            <Link href="/patients/new">
+            <Link href='/patients/new'>
               <Button>
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className='w-4 h-4 mr-2' />
                 Add First Patient
               </Button>
             </Link>
@@ -560,12 +632,16 @@ export function PatientListPage() {
         </div>
       ) : viewMode === 'grid' ? (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'>
             {paginatedPatients.map((patient) => (
-              <PatientCard key={patient.id} patient={patient} />
+              <ModernPatientCard
+                key={patient.id}
+                patient={patient}
+                viewMode='grid'
+              />
             ))}
           </div>
-          
+
           {totalPages > 1 && (
             <Pagination
               currentPage={currentPage}
@@ -577,52 +653,56 @@ export function PatientListPage() {
           )}
         </>
       ) : (
-        <div className="bg-white rounded-lg border border-neutral-200 overflow-hidden">
-          <table className="min-w-full divide-y divide-neutral-200">
-            <thead className="bg-neutral-50">
+        <div className='bg-white rounded-2xl border border-neutral-200/60 shadow-sm overflow-hidden'>
+          <table className='min-w-full divide-y divide-neutral-200'>
+            <thead className='bg-gradient-to-r from-neutral-50 to-neutral-100/50'>
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider w-4">
-                  Priority
+                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider w-4'>
+                  Status
                 </th>
                 <SortHeader
-                  field="name"
-                  label="Patient"
+                  field='name'
+                  label='Patient'
                   sortConfig={sortConfig}
                   onSort={handleSort}
                 />
                 <SortHeader
-                  field="age"
-                  label="Age"
+                  field='age'
+                  label='Age'
                   sortConfig={sortConfig}
                   onSort={handleSort}
                 />
                 <SortHeader
-                  field="lastVisit"
-                  label="Last Visit"
+                  field='lastVisit'
+                  label='Last Visit'
                   sortConfig={sortConfig}
                   onSort={handleSort}
                 />
                 <SortHeader
-                  field="status"
-                  label="Status"
+                  field='status'
+                  label='Status'
                   sortConfig={sortConfig}
                   onSort={handleSort}
                 />
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider'>
                   Contact
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 uppercase tracking-wider">
+                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider'>
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-neutral-200">
+            <tbody className='bg-white divide-y divide-neutral-100'>
               {paginatedPatients.map((patient) => (
-                <PatientRow key={patient.id} patient={patient} />
+                <ModernPatientCard
+                  key={patient.id}
+                  patient={patient}
+                  viewMode='list'
+                />
               ))}
             </tbody>
           </table>
-          
+
           {totalPages > 1 && (
             <Pagination
               currentPage={currentPage}

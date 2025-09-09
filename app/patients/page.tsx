@@ -9,14 +9,14 @@ import React from 'react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/queryClient';
-import { PatientListPage } from '@/components/patients/PatientListPage';
+import { LazyPatientManagementWithFallback } from '@/components/performance/LazyComponents';
 
 export default function PatientsPage() {
   return (
     <QueryClientProvider client={queryClient}>
       <DashboardLayout>
-        {/* Patient List with search, filter, sorting, and pagination - TAKE_HOME_TASK.md Part 2 */}
-        <PatientListPage />
+        {/* Lazy-loaded Patient Management with Performance Optimization */}
+        <LazyPatientManagementWithFallback />
       </DashboardLayout>
     </QueryClientProvider>
   );

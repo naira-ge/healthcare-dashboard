@@ -23,6 +23,8 @@ import { PatientStatusBadge } from '@/design-system/components/healthcare/Patien
 import { UrgencyIndicator } from '@/design-system/components/healthcare/UrgencyIndicator';
 import { Button } from '@/design-system/components/forms/Button';
 import { RecentPatientActivity } from '@/components/dashboard/RecentPatientActivity';
+import { LazyRealTimeActivityFeed } from '@/components/performance/LazyComponents';
+import { LazyComponentWrapper } from '@/components/performance/LazyComponents';
 
 interface StatCardProps {
   title: string;
@@ -167,9 +169,16 @@ export default function DashboardPage() {
 
           {/* Main Content Grid */}
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
-            {/* Recent Patient Activity - Functional Requirement Implementation */}
+            {/* Real-Time Activity Feed - Stretch Goal Implementation */}
             <div className='lg:col-span-2'>
-              <RecentPatientActivity maxItems={6} showFilters={false} />
+              <LazyComponentWrapper loadingMessage='Loading real-time activity feed...'>
+                <LazyRealTimeActivityFeed
+                  maxItems={10}
+                  showFilters={true}
+                  autoUpdate={true}
+                  height={500}
+                />
+              </LazyComponentWrapper>
             </div>
 
             {/* Urgent Tasks */}

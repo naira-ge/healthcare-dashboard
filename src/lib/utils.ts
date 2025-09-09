@@ -89,7 +89,7 @@ export function formatPhoneNumber(phone: string): string {
     )}`;
   }
 
-  if (cleaned.length === 11 && cleaned[0] === '1') {
+  if (cleaned.length === 11 && cleaned.startsWith('1')) {
     return `+1 (${cleaned.slice(1, 4)}) ${cleaned.slice(4, 7)}-${cleaned.slice(
       7
     )}`;
@@ -152,7 +152,7 @@ export function isValidEmail(email: string): boolean {
  * Validate phone number format
  */
 export function isValidPhoneNumber(phone: string): boolean {
-  const phoneRegex = /^[+]?[1-9][\d]{0,15}$/;
+  const phoneRegex = /^[+]?[1-9]\d{0,15}$/;
   const cleaned = phone.replace(/\D/g, '');
   return phoneRegex.test(cleaned) && cleaned.length >= 10;
 }
@@ -207,4 +207,16 @@ export function isEmpty(obj: Record<string, unknown>): boolean {
 export function truncate(text: string, length: number): string {
   if (text.length <= length) return text;
   return text.slice(0, length) + '...';
+}
+
+/**
+ * Format time from date
+ */
+export function formatTime(date: Date | string): string {
+  const d = date instanceof Date ? date : new Date(date);
+  return d.toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
 }
