@@ -1,0 +1,50 @@
+# Healthcare Dashboard - Development Override
+# Use: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+
+version: '3.8'
+
+services:
+  # Development Frontend with Hot Reload
+  frontend:
+    build:
+      target: deps
+    environment:
+      - NODE_ENV=development
+      - NEXT_TELEMETRY_DISABLED=1
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    command: npm run dev
+    ports:
+      - '3000:3000'
+
+  # Development Backend (when implemented)
+  backend:
+    environment:
+      - DEBUG=1
+      - LOG_LEVEL=debug
+    volumes:
+      - ./backend:/app
+    command: >
+      sh -c "
+        echo 'Development mode - Backend placeholder';
+        echo 'Install FastAPI: pip install fastapi uvicorn[standard]';
+        echo 'Run with: uvicorn main:app --reload --host 0.0.0.0 --port 8000';
+        python3 -m http.server 8000
+      "
+
+  # Development Database with extended logging
+  postgres:
+    environment:
+      POSTGRES_DB: healthcare_dev
+    command: >
+      postgres
+      -c log_statement=all
+      -c log_destination=stderr
+      -c log_min_duration_statement=0
+
+  # Skip Nginx in development
+  nginx:
+    profiles:
+      - never
