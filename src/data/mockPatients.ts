@@ -518,9 +518,9 @@ export function toPatientSummary(patient: Patient): PatientSummary {
     email: patient.email,
     phone: patient.phone,
     age: calculateAge(patient.dateOfBirth),
-    lastVisit: patient.medicalInfo.lastVisit,
-    status: patient.medicalInfo.status,
-    bloodType: patient.medicalInfo.bloodType,
+    lastVisit: patient.medicalInfo?.lastVisit || patient.updatedAt,
+    status: patient.medicalInfo?.status || 'inactive',
+    bloodType: patient.medicalInfo?.bloodType || 'O+',
   };
 }
 
@@ -585,12 +585,12 @@ export class MockPatientService {
           bValue = b.email;
           break;
         case 'status':
-          aValue = a.medicalInfo.status;
-          bValue = b.medicalInfo.status;
+          aValue = a.medicalInfo?.status || 'inactive';
+          bValue = b.medicalInfo?.status || 'inactive';
           break;
         case 'lastVisit':
-          aValue = new Date(a.medicalInfo.lastVisit);
-          bValue = new Date(b.medicalInfo.lastVisit);
+          aValue = new Date(a.medicalInfo?.lastVisit || a.updatedAt);
+          bValue = new Date(b.medicalInfo?.lastVisit || b.updatedAt);
           break;
         case 'age':
           aValue = calculateAge(a.dateOfBirth);

@@ -49,10 +49,21 @@ export function formatDate(
 
 /**
  * Calculate age from date of birth
+ * Handles both Date objects and date strings safely
  */
-export function calculateAge(dateOfBirth: string): number {
+export function calculateAge(dateOfBirth: string | Date): number {
+  if (!dateOfBirth) return 0;
+
   const today = new Date();
-  const birthDate = new Date(dateOfBirth);
+  const birthDate =
+    dateOfBirth instanceof Date ? dateOfBirth : new Date(dateOfBirth);
+
+  // Check if the date is valid
+  if (isNaN(birthDate.getTime())) {
+    console.warn('Invalid date of birth:', dateOfBirth);
+    return 0;
+  }
+
   let age = today.getFullYear() - birthDate.getFullYear();
   const monthDiff = today.getMonth() - birthDate.getMonth();
 

@@ -22,6 +22,7 @@ import {
 import { PatientStatusBadge } from '@/design-system/components/healthcare/PatientStatusBadge';
 import { UrgencyIndicator } from '@/design-system/components/healthcare/UrgencyIndicator';
 import { Button } from '@/design-system/components/forms/Button';
+import { RecentPatientActivity } from '@/components/dashboard/RecentPatientActivity';
 
 interface StatCardProps {
   title: string;
@@ -166,43 +167,9 @@ export default function DashboardPage() {
 
           {/* Main Content Grid */}
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-6'>
-            {/* Recent Patient Activity */}
-            <div className='lg:col-span-2 bg-white rounded-lg border border-neutral-200 shadow-sm'>
-              <div className='p-6 border-b border-neutral-200'>
-                <div className='flex items-center justify-between'>
-                  <h2 className='text-lg font-semibold text-neutral-900'>
-                    Recent Patient Activity
-                  </h2>
-                  <Button variant='outline' size='sm'>
-                    View All
-                  </Button>
-                </div>
-              </div>
-              <div className='p-6'>
-                <div className='space-y-4'>
-                  {recentPatients.map((patient) => (
-                    <div
-                      key={patient.id}
-                      className='flex items-center justify-between'
-                    >
-                      <div className='flex items-center space-x-3'>
-                        <div className='w-10 h-10 bg-neutral-100 rounded-full flex items-center justify-center'>
-                          <Users className='w-5 h-5 text-neutral-600' />
-                        </div>
-                        <div>
-                          <p className='text-sm font-medium text-neutral-900'>
-                            {patient.name}
-                          </p>
-                          <p className='text-xs text-neutral-500'>
-                            {patient.time}
-                          </p>
-                        </div>
-                      </div>
-                      <PatientStatusBadge status={patient.status} size='sm' />
-                    </div>
-                  ))}
-                </div>
-              </div>
+            {/* Recent Patient Activity - Functional Requirement Implementation */}
+            <div className='lg:col-span-2'>
+              <RecentPatientActivity maxItems={6} showFilters={false} />
             </div>
 
             {/* Urgent Tasks */}

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
+
 import { PatientFilters, PaginationParams } from '@/types/patient';
 
 interface PatientState {
@@ -174,20 +175,41 @@ export const useSelectedPatients = () =>
 export const usePatientViewMode = () =>
   usePatientStore((state) => state.viewMode);
 
-// Action hooks
-export const usePatientActions = () =>
-  usePatientStore((state) => ({
-    setSearchQuery: state.setSearchQuery,
-    setFilters: state.setFilters,
-    clearFilters: state.clearFilters,
-    setPagination: state.setPagination,
-    resetPagination: state.resetPagination,
-    setSelectedPatients: state.setSelectedPatients,
-    togglePatientSelection: state.togglePatientSelection,
-    clearSelection: state.clearSelection,
-    setViewMode: state.setViewMode,
-    saveFormDraft: state.saveFormDraft,
-    getFormDraft: state.getFormDraft,
-    clearFormDraft: state.clearFormDraft,
-    clearAllFormDrafts: state.clearAllFormDrafts
-  }));
+// Action hooks - Fixed infinite loop by using individual selectors
+export const usePatientActions = () => {
+  const setSearchQuery = usePatientStore((state) => state.setSearchQuery);
+  const setFilters = usePatientStore((state) => state.setFilters);
+  const clearFilters = usePatientStore((state) => state.clearFilters);
+  const setPagination = usePatientStore((state) => state.setPagination);
+  const resetPagination = usePatientStore((state) => state.resetPagination);
+  const setSelectedPatients = usePatientStore(
+    (state) => state.setSelectedPatients
+  );
+  const togglePatientSelection = usePatientStore(
+    (state) => state.togglePatientSelection
+  );
+  const clearSelection = usePatientStore((state) => state.clearSelection);
+  const setViewMode = usePatientStore((state) => state.setViewMode);
+  const saveFormDraft = usePatientStore((state) => state.saveFormDraft);
+  const getFormDraft = usePatientStore((state) => state.getFormDraft);
+  const clearFormDraft = usePatientStore((state) => state.clearFormDraft);
+  const clearAllFormDrafts = usePatientStore(
+    (state) => state.clearAllFormDrafts
+  );
+
+  return {
+    setSearchQuery,
+    setFilters,
+    clearFilters,
+    setPagination,
+    resetPagination,
+    setSelectedPatients,
+    togglePatientSelection,
+    clearSelection,
+    setViewMode,
+    saveFormDraft,
+    getFormDraft,
+    clearFormDraft,
+    clearAllFormDrafts
+  };
+};

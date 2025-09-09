@@ -51,10 +51,10 @@ function PatientRow({ patient, onSelect, isSelected }: PatientRowProps) {
         {calculateAge(patient.dateOfBirth)} years
       </td>
       <td className='px-6 py-4 whitespace-nowrap text-sm text-neutral-500'>
-        {formatDate(patient.medicalInfo.lastVisit)}
+        {patient.medicalInfo?.lastVisit ? formatDate(patient.medicalInfo.lastVisit) : 'No visit recorded'}
       </td>
       <td className='px-6 py-4 whitespace-nowrap'>
-        <PatientStatusBadge status={patient.medicalInfo.status} size='sm' />
+        <PatientStatusBadge status={patient.medicalInfo?.status || 'inactive'} size='sm' />
       </td>
       <td className='px-6 py-4 whitespace-nowrap text-sm text-neutral-500'>
         {patient.phone}

@@ -142,10 +142,10 @@ export function Sidebar() {
                 <Link key={item.name} href={item.href}>
                   <div
                     className={cn(
-                      'group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors',
+                      'group flex items-center px-3 py-3 text-sm rounded-lg transition-all duration-200 relative',
                       isActive
-                        ? 'bg-primary-50 text-primary-700 border-r-2 border-primary-600'
-                        : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                        ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/30 font-semibold'
+                        : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 font-medium'
                     )}
                     title={
                       !sidebarOpen
@@ -153,22 +153,37 @@ export function Sidebar() {
                         : undefined
                     }
                   >
+                    {/* Active indicator line */}
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full" />
+                    )}
+                    
                     <Icon
                       className={cn(
-                        'flex-shrink-0 h-5 w-5',
+                        'flex-shrink-0 h-5 w-5 transition-all duration-200',
                         isActive
-                          ? 'text-primary-600'
-                          : 'text-neutral-400 group-hover:text-neutral-500'
+                          ? 'text-white'
+                          : 'text-neutral-500 group-hover:text-neutral-700'
                       )}
                     />
                     {sidebarOpen && (
                       <>
-                        <span className='ml-3 truncate'>{item.name}</span>
+                        <span className={cn(
+                          'ml-3 truncate transition-all duration-200',
+                          isActive ? 'font-bold' : 'font-medium'
+                        )}>
+                          {item.name}
+                        </span>
                         {item.badge && (
                           <Badge
-                            variant='secondary'
+                            variant={isActive ? 'secondary' : 'outline'}
                             size='sm'
-                            className='ml-auto'
+                            className={cn(
+                              'ml-auto transition-all duration-200',
+                              isActive 
+                                ? 'bg-white/20 text-white border-white/30' 
+                                : 'bg-neutral-100 text-neutral-600'
+                            )}
                           >
                             {item.badge}
                           </Badge>
@@ -216,24 +231,43 @@ export function Sidebar() {
                 <Link key={item.name} href={item.href}>
                   <div
                     className={cn(
-                      'group flex items-center px-2 py-2 text-sm font-medium rounded-md transition-colors',
+                      'group flex items-center px-3 py-3 text-sm rounded-lg transition-all duration-200 relative',
                       isActive
-                        ? 'bg-primary-50 text-primary-700 border-r-2 border-primary-600'
-                        : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                        ? 'bg-primary-500 text-white shadow-lg shadow-primary-500/30 font-semibold'
+                        : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-900 font-medium'
                     )}
                     onClick={() => setSidebarOpen(false)}
                   >
+                    {/* Active indicator line */}
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-white rounded-r-full" />
+                    )}
+                    
                     <Icon
                       className={cn(
-                        'flex-shrink-0 h-5 w-5',
+                        'flex-shrink-0 h-5 w-5 transition-all duration-200',
                         isActive
-                          ? 'text-primary-600'
-                          : 'text-neutral-400 group-hover:text-neutral-500'
+                          ? 'text-white'
+                          : 'text-neutral-500 group-hover:text-neutral-700'
                       )}
                     />
-                    <span className='ml-3 truncate'>{item.name}</span>
+                    <span className={cn(
+                      'ml-3 truncate transition-all duration-200',
+                      isActive ? 'font-bold' : 'font-medium'
+                    )}>
+                      {item.name}
+                    </span>
                     {item.badge && (
-                      <Badge variant='secondary' size='sm' className='ml-auto'>
+                      <Badge
+                        variant={isActive ? 'secondary' : 'outline'}
+                        size='sm'
+                        className={cn(
+                          'ml-auto transition-all duration-200',
+                          isActive 
+                            ? 'bg-white/20 text-white border-white/30' 
+                            : 'bg-neutral-100 text-neutral-600'
+                        )}
+                      >
                         {item.badge}
                       </Badge>
                     )}

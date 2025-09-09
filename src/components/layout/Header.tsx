@@ -8,14 +8,13 @@
 import React from 'react';
 import { Menu, Search, Bell, User, Settings } from 'lucide-react';
 import { Button } from '@/design-system/components/forms/Button';
-import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { Badge } from '@/design-system/components/data-display/Badge';
+import { GlobalSearchInput } from '@/components/search/GlobalSearchInput';
 import { useAppStore } from '@/stores/appStore';
 import { cn } from '@/design-system/components/utils';
 
 export function Header() {
   const { sidebarOpen, setSidebarOpen } = useAppStore();
-  const [searchQuery, setSearchQuery] = React.useState('');
   const [showUserMenu, setShowUserMenu] = React.useState(false);
 
   return (
@@ -45,13 +44,12 @@ export function Header() {
           </div>
         </div>
 
-        {/* Center - Search (hidden on mobile) */}
-        <div className='hidden md:flex flex-1 max-w-md mx-8'>
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder='Search patients...'
+        {/* Center - Global Search (hidden on mobile) */}
+        <div className='hidden md:flex flex-1 max-w-lg mx-8'>
+          <GlobalSearchInput
+            placeholder='Search patients, appointments, records...'
             className='w-full'
+            size='md'
           />
         </div>
 
