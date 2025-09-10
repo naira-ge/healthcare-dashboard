@@ -9,6 +9,7 @@ import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { PatientFormData } from '@/lib/validations';
 import { Input } from '@/design-system/components/forms/Input';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { FormField } from '@/components/ui/FormField';
 
 interface EmergencyContactStepProps {
@@ -28,11 +29,23 @@ const RELATIONSHIPS = [
   'Other'
 ];
 
+// Options for EnhancedSelect
+const relationshipOptions = [
+  { value: '', label: 'Select relationship', color: 'default' as const },
+  ...RELATIONSHIPS.map((relationship) => ({
+    value: relationship,
+    label: relationship,
+    color: 'default' as const
+  }))
+];
+
 export function EmergencyContactStep({
   disabled = false
 }: EmergencyContactStepProps) {
   const {
     register,
+    watch,
+    setValue,
     formState: { errors }
   } = useFormContext<PatientFormData>();
 
@@ -67,18 +80,26 @@ export function EmergencyContactStep({
           required
           error={errors.emergencyContact?.relationship?.message}
         >
-          <select
-            {...register('emergencyContact.relationship')}
-            disabled={disabled}
-            className='w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500'
-          >
-            <option value=''>Select relationship</option>
-            {RELATIONSHIPS.map((relationship) => (
-              <option key={relationship} value={relationship}>
-                {relationship}
-              </option>
-            ))}
-          </select>
+          <EnhancedSelect
+            value={
+              relationshipOptions.find(
+                (option) =>
+                  option.value === watch('emergencyContact.relationship')
+              ) || null
+            }
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setValue('emergencyContact.relationship', selectedOption.value);
+              }
+            }}
+            options={relationshipOptions}
+            placeholder='Select relationship'
+            variant='default'
+            size='md'
+            isSearchable={false}
+            isClearable={false}
+            className='w-full'
+          />
         </FormField>
 
         <FormField

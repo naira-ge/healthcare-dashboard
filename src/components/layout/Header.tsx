@@ -6,17 +6,8 @@
 'use client';
 
 import React from 'react';
-import {
-  Menu,
-  Search,
-  Bell,
-  User,
-  Settings,
-  Calendar,
-  ChevronDown
-} from 'lucide-react';
+import { Menu, User, Settings, ChevronDown } from 'lucide-react';
 import { Button } from '@/design-system/components/forms/Button';
-import { Badge } from '@/design-system/components/data-display/Badge';
 import { GlobalSearchInput } from '@/components/search/GlobalSearchInput';
 import { useAppStore } from '@/stores/appStore';
 
@@ -50,33 +41,33 @@ export function Header() {
 
   return (
     <header className='sticky top-0 z-30 border-b border-neutral-200 shadow-sm backdrop-blur-sm bg-white/95'>
-      <div className='flex items-center justify-between h-16 px-6 lg:px-8'>
+      <div className='flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8'>
         {/* Left side - Logo, menu toggle, and greeting */}
-        <div className='flex items-center gap-6'>
+        <div className='flex items-center gap-3 sm:gap-4'>
           <Button
             variant='ghost'
             size='icon'
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className='lg:hidden hover:bg-neutral-100'
+            className='lg:hidden h-10 w-10 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 hover:text-neutral-900 border border-neutral-200 hover:border-neutral-300'
             aria-label='Toggle sidebar'
           >
-            <Menu className='h-5 w-5 text-neutral-700' />
+            <Menu className='w-4 h-4' />
           </Button>
 
-          <div className='flex items-center gap-3'>
-            <div className='w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-md'>
-              <span className='text-white font-bold text-lg'>H</span>
+          <div className='flex items-center gap-2 sm:gap-3'>
+            <div className='w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-md'>
+              <span className='text-white font-bold text-sm sm:text-lg'>H</span>
             </div>
             <div className='hidden sm:block'>
-              <h1 className='text-xl font-bold text-neutral-900 tracking-tight'>
+              <h1 className='text-lg sm:text-xl font-bold text-neutral-900 tracking-tight'>
                 HealthCare
               </h1>
               <p className='text-xs text-neutral-500 font-medium'>Dashboard</p>
             </div>
           </div>
 
-          {/* Current time and date */}
-          <div className='hidden lg:block pl-4 border-l border-neutral-200'>
+          {/* Current time and date - hidden on small screens */}
+          <div className='hidden xl:block pl-4 border-l border-neutral-200'>
             <div className='text-sm font-bold text-neutral-900'>
               {formatTime(currentTime)}
             </div>
@@ -87,98 +78,37 @@ export function Header() {
         </div>
 
         {/* Center - Enhanced Global Search */}
-        <div className='hidden md:flex flex-1 max-w-2xl mx-8'>
+        <div className='hidden md:flex flex-1 max-w-xl lg:max-w-2xl mx-4 lg:mx-8'>
           <div className='relative w-full'>
             <GlobalSearchInput
               placeholder='Search patients, appointments...'
-              className='w-full h-11 bg-white border-2 border-neutral-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 font-semibold text-neutral-900 placeholder:text-neutral-500 placeholder:font-normal rounded-xl shadow-sm hover:shadow-md transition-all duration-300'
+              className='w-full h-10 lg:h-11 bg-white border-2 border-neutral-200 focus:bg-white focus:border-blue-400 focus:ring-2 focus:ring-blue-100 font-semibold text-neutral-900 placeholder:text-neutral-500 placeholder:font-normal rounded-lg lg:rounded-xl shadow-sm hover:shadow-md transition-all duration-300'
               size='md'
             />
-            <div className='absolute right-4 top-1/2 -translate-y-1/2 hidden lg:flex items-center gap-1 text-xs text-neutral-400 font-medium'>
-              <kbd className='px-2 py-1 bg-neutral-100 border border-neutral-200 rounded-md text-xs font-semibold'>
+            <div className='absolute right-3 lg:right-4 top-1/2 -translate-y-1/2 hidden xl:flex items-center gap-1 text-xs text-neutral-400 font-medium'>
+              <kbd className='px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded text-xs font-semibold'>
                 ⌘
               </kbd>
-              <kbd className='px-2 py-1 bg-neutral-100 border border-neutral-200 rounded-md text-xs font-semibold'>
+              <kbd className='px-1.5 py-0.5 bg-neutral-100 border border-neutral-200 rounded text-xs font-semibold'>
                 K
               </kbd>
             </div>
           </div>
         </div>
 
-        {/* Right side - Enhanced Actions and user menu */}
-        <div className='flex items-center gap-3'>
-          {/* Mobile search button */}
-          <Button
-            variant='ghost'
-            size='icon'
-            className='md:hidden h-10 w-10 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300'
-            aria-label='Search'
-            onClick={() => {
-              /* TODO: Implement mobile search */
-            }}
-          >
-            <Search className='h-5 w-5' />
-          </Button>
-
-          {/* Quick Actions */}
-          <Button
-            variant='ghost'
-            size='icon'
-            className='h-10 w-10 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 shadow-sm hover:shadow-md'
-            aria-label='Schedule appointment'
-            onClick={() => {
-              /* TODO: Navigate to appointments */
-            }}
-          >
-            <Calendar className='h-5 w-5' />
-          </Button>
-
-          {/* Notifications with enhanced styling */}
-          <div className='relative'>
-            <Button
-              variant='ghost'
-              size='icon'
-              className='h-10 w-10 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 shadow-sm hover:shadow-md'
-              aria-label='Notifications'
-              onClick={() => {
-                /* TODO: Show notifications */
-              }}
-            >
-              <Bell className='h-5 w-5' />
-              <Badge
-                variant='danger'
-                size='sm'
-                className='absolute -top-1 -right-1 min-w-[20px] h-[20px] p-0 flex items-center justify-center text-xs font-bold shadow-lg ring-2 ring-white'
-              >
-                3
-              </Badge>
-            </Button>
-          </div>
-
-          {/* Settings */}
-          <Button
-            variant='ghost'
-            size='icon'
-            className='h-10 w-10 rounded-xl hover:bg-neutral-100 hover:text-neutral-700 transition-all duration-300 shadow-sm hover:shadow-md'
-            aria-label='Settings'
-            onClick={() => {
-              /* TODO: Open settings */
-            }}
-          >
-            <Settings className='h-5 w-5' />
-          </Button>
-
+        {/* Right side - User menu */}
+        <div className='flex items-center gap-2'>
           {/* Enhanced User menu */}
           <div className='relative'>
             <Button
               variant='ghost'
               onClick={() => setShowUserMenu(!showUserMenu)}
-              className='flex items-center gap-3 px-3 py-2 hover:bg-neutral-100 transition-colors rounded-lg'
+              className='flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-2 hover:bg-neutral-100 transition-colors rounded-lg'
             >
-              <div className='w-9 h-9 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center'>
-                <User className='h-5 w-5 text-blue-600' />
+              <div className='w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center'>
+                <User className='h-4 w-4 sm:h-5 sm:w-5 text-blue-600' />
               </div>
-              <div className='hidden sm:block text-left'>
+              <div className='hidden md:block text-left'>
                 <div className='text-sm font-bold text-neutral-900'>
                   Dr. Abraham Smith
                 </div>
@@ -189,8 +119,8 @@ export function Header() {
               <ChevronDown
                 className={
                   showUserMenu
-                    ? 'h-4 w-4 text-neutral-400 transition-transform duration-200 rotate-180'
-                    : 'h-4 w-4 text-neutral-400 transition-transform duration-200'
+                    ? 'h-3 w-3 sm:h-4 sm:w-4 text-neutral-400 transition-transform duration-200 rotate-180'
+                    : 'h-3 w-3 sm:h-4 sm:w-4 text-neutral-400 transition-transform duration-200'
                 }
               />
             </Button>
@@ -219,13 +149,6 @@ export function Header() {
                 >
                   <Settings className='h-4 w-4' />
                   Account Settings
-                </a>
-                <a
-                  href='#'
-                  className='flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 transition-colors'
-                >
-                  <Bell className='h-4 w-4' />
-                  Notifications
                 </a>
                 <hr className='my-2 border-neutral-100' />
                 <a

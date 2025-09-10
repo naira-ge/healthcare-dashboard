@@ -23,11 +23,11 @@ import { Button } from '@/design-system/components/forms/Button';
 import { Badge } from '@/design-system/components/data-display/Badge';
 import { PatientStatusBadge } from '@/design-system/components/healthcare/PatientStatusBadge';
 import { calculateAge, formatDate, formatPhoneNumber } from '@/lib/utils';
-import { Patient } from '@/types/patient';
+import { Patient, PatientSummary } from '@/types/patient';
 import Link from 'next/link';
 
 interface ModernPatientCardProps {
-  patient: Patient;
+  patient: PatientSummary;
   viewMode: 'grid' | 'list';
 }
 
@@ -35,9 +35,9 @@ export function ModernPatientCard({
   patient,
   viewMode
 }: ModernPatientCardProps) {
-  const age = calculateAge(patient.dateOfBirth);
-  const lastVisit = patient.medicalInfo?.lastVisit;
-  const status = patient.medicalInfo?.status || 'inactive';
+  const age = patient.age;
+  const lastVisit = patient.lastVisit;
+  const status = patient.status;
 
   if (viewMode === 'grid') {
     return (

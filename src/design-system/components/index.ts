@@ -13,6 +13,7 @@ export { Divider } from './atoms/Divider';
 export { Button } from './forms/Button';
 export { Input } from './forms/Input';
 export { Select } from './forms/Select';
+export { EnhancedSelect } from './forms/EnhancedSelect';
 export { FormField } from './forms/FormField';
 
 // Data Display

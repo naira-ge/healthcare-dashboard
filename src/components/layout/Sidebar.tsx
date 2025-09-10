@@ -8,7 +8,14 @@
 import React from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { Home, Users, Calendar, ChevronLeft, UserCog } from 'lucide-react';
+import {
+  Home,
+  Users,
+  Calendar,
+  ChevronLeft,
+  UserCog,
+  Edit
+} from 'lucide-react';
 import { Button } from '@/design-system/components/forms/Button';
 import { Badge } from '@/design-system/components/data-display/Badge';
 import { useAppStore } from '@/stores/appStore';
@@ -71,15 +78,15 @@ export function Sidebar() {
           <div className='flex justify-end p-3'>
             <Button
               variant='ghost'
-              size='icon'
+              size='sm'
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className='h-9 w-9 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 border border-transparent hover:border-blue-200 shadow-sm hover:shadow-md'
+              className='h-9 w-9 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 border border-transparent hover:border-blue-200'
               aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
             >
               <ChevronLeft
                 className={cn(
-                  'h-5 w-5 transition-all duration-300 text-neutral-600 hover:text-blue-600',
-                  !sidebarOpen && 'rotate-180'
+                  'h-5 w-5 color-red-500 transition-all duration-300 text-neutral-600 hover:text-blue-600',
+                  !sidebarOpen && 'rotate-180 color-red-500'
                 )}
               />
             </Button>

@@ -9,7 +9,7 @@
 import React from 'react';
 import { cn } from '@/design-system/components/utils';
 import { SearchInput } from '../complex/SearchInput';
-import { Select, SelectOption } from '../forms/Select';
+import { EnhancedSelect, SelectOption } from '../forms/EnhancedSelect';
 import { Button } from '../forms/Button';
 import { Grid, List } from 'lucide-react';
 
@@ -94,13 +94,19 @@ export function FilterControls({
           {/* Filter Selects */}
           {filters.map((filter) => (
             <div key={filter.id} className={getFilterWidth(filter.width)}>
-              <Select
-                value={filter.value}
-                onChange={(e) => filter.onChange(e.target.value)}
+              <EnhancedSelect
+                value={filter.options.find(option => option.value === filter.value) || null}
+                onChange={(selectedOption) => {
+                  if (selectedOption && !Array.isArray(selectedOption)) {
+                    filter.onChange(selectedOption.value);
+                  }
+                }}
                 options={filter.options}
                 placeholder={filter.label}
                 variant={filter.variant || 'default'}
                 size={variant === 'compact' ? 'sm' : 'md'}
+                isSearchable={false}
+                isClearable={false}
                 aria-label={filter.label}
               />
             </div>

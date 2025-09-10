@@ -14,25 +14,29 @@ import {
   Heart,
   AlertTriangle,
   CheckCircle,
-  Clock,
   Bell,
-  X,
   Pause,
-  Play,
-  Filter,
-  Eye,
-  Trash2,
-  MoreHorizontal
+  Play
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
 import { Badge } from '@/design-system/components/data-display/Badge';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
+import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import {
   getWebSocketService,
   ActivityMessage
 } from '@/services/WebSocketService';
 import { useUserSessionStore } from '@/stores/userSessionStore';
-import { formatDate } from '@/lib/utils';
+
+// Severity options for the enhanced select
+const severityOptions = [
+  { value: 'all', label: 'All Severity', color: 'default' as const },
+  { value: 'low', label: 'Low', color: 'green' as const },
+  { value: 'medium', label: 'Medium', color: 'orange' as const },
+  { value: 'high', label: 'High', color: 'red' as const },
+  { value: 'critical', label: 'Critical', color: 'red' as const }
+];
 
 export interface ActivityItem {
   id: string;
@@ -223,29 +227,6 @@ const ActivityItemComponent = memo(
                 Mark as read
               </Button>
             )}
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={(e) => {
-                e.stopPropagation();
-                onClick?.(activity);
-              }}
-              className='text-xs h-6 px-2 text-neutral-600 hover:bg-neutral-50'
-            >
-              <Eye className='w-3 h-3 mr-1' />
-              View
-            </Button>
-            <Button
-              variant='ghost'
-              size='sm'
-              onClick={(e) => {
-                e.stopPropagation();
-                onDelete?.(activity.id);
-              }}
-              className='text-xs h-6 px-2 text-red-600 hover:bg-red-50'
-            >
-              <Trash2 className='w-3 h-3' />
-            </Button>
           </div>
         </div>
       </div>
@@ -272,9 +253,10 @@ export const RealTimeActivityFeed: React.FC<RealTimeActivityFeedProps> = ({
   >('all');
   const [showOnlyUnread, setShowOnlyUnread] = useState(false);
   const [isConnected, setIsConnected] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const webSocketService = getWebSocketService();
-  const { user: currentUser } = useUserSessionStore();
+  const userSession = useUserSessionStore();
 
   // Initialize with mock data and setup WebSocket
   useEffect(() => {
@@ -397,8 +379,22 @@ export const RealTimeActivityFeed: React.FC<RealTimeActivityFeedProps> = ({
       filtered = filtered.filter((activity) => !activity.isRead);
     }
 
+    // Search functionality
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter((activity) => {
+        return (
+          activity.patientName?.toLowerCase().includes(query) ||
+          activity.user.toLowerCase().includes(query) ||
+          activity.description.toLowerCase().includes(query) ||
+          activity.type.toLowerCase().includes(query) ||
+          activity.severity.toLowerCase().includes(query)
+        );
+      });
+    }
+
     setFilteredActivities(filtered);
-  }, [activities, selectedSeverity, showOnlyUnread]);
+  }, [activities, selectedSeverity, showOnlyUnread, searchQuery]);
 
   const handleMarkAsRead = useCallback((activityId: string) => {
     setActivities((prev) =>
@@ -483,34 +479,36 @@ export const RealTimeActivityFeed: React.FC<RealTimeActivityFeedProps> = ({
 
   return (
     <div className='bg-white rounded-2xl border border-neutral-200/60 shadow-sm'>
-      {/* Header */}
-      <div className='p-6 border-b border-neutral-200'>
+      {/* Enhanced Header */}
+      <div className='p-6 border-b border-neutral-200 bg-gradient-to-r from-white via-blue-50/30 to-white'>
         <div className='flex items-center justify-between'>
           <div className='flex items-center space-x-3'>
             <div className='relative'>
               <Activity className='w-6 h-6 text-blue-600' />
               {unreadCount > 0 && (
-                <div className='absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold'>
+                <div className='absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold shadow-lg ring-2 ring-white'>
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </div>
               )}
             </div>
             <div>
-              <h3 className='text-lg font-bold text-neutral-900'>
+              <h3 className='text-lg font-bold text-neutral-900 tracking-tight'>
                 Real-Time Activity
               </h3>
-              <div className='flex items-center space-x-2 text-sm text-neutral-600'>
+              <div className='flex items-center space-x-2 text-sm'>
                 <div
                   className={cn(
                     'w-2 h-2 rounded-full',
                     isConnected ? 'bg-green-500' : 'bg-red-500'
                   )}
                 ></div>
-                <span>{isConnected ? 'Connected' : 'Disconnected'}</span>
+                <span className='font-semibold text-neutral-800'>
+                  {isConnected ? 'Connected' : 'Disconnected'}
+                </span>
                 {isRealTimeEnabled && isConnected && (
                   <Badge
                     variant='secondary'
-                    className='text-xs bg-green-50 text-green-600'
+                    className='text-xs bg-green-50 text-green-700 border-green-200 font-semibold'
                   >
                     Live Updates
                   </Badge>
@@ -550,32 +548,58 @@ export const RealTimeActivityFeed: React.FC<RealTimeActivityFeedProps> = ({
           </div>
         </div>
 
-        {/* Filters */}
+        {/* Enhanced Filters with Search */}
         {showFilters && (
-          <div className='flex items-center space-x-4 mt-4'>
-            <select
-              value={selectedSeverity}
-              onChange={(e) =>
-                setSelectedSeverity(e.target.value as typeof selectedSeverity)
-              }
-              className='text-sm border border-neutral-200 rounded-lg px-3 py-1 focus:outline-none focus:ring-2 focus:ring-blue-400'
-            >
-              <option value='all'>All Severity</option>
-              <option value='low'>Low</option>
-              <option value='medium'>Medium</option>
-              <option value='high'>High</option>
-              <option value='critical'>Critical</option>
-            </select>
+          <div className='space-y-4 mt-4'>
+            {/* Search Input */}
+            <div className='flex items-center space-x-4'>
+              <div className='flex-1 max-w-md'>
+                <SearchInput
+                  placeholder='Search activities...'
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  className='h-10 bg-white border-2 border-neutral-200 focus:border-blue-400 focus:ring-2 focus:ring-blue-100 font-semibold text-neutral-900 placeholder:text-neutral-500 rounded-lg shadow-sm hover:shadow-md transition-all duration-300'
+                  size='md'
+                />
+              </div>
+            </div>
 
-            <label className='flex items-center space-x-2 text-sm'>
-              <input
-                type='checkbox'
-                checked={showOnlyUnread}
-                onChange={(e) => setShowOnlyUnread(e.target.checked)}
-                className='rounded border-neutral-300 text-blue-600 focus:ring-blue-500'
-              />
-              <span>Unread only</span>
-            </label>
+            {/* Filter Controls */}
+            <div className='flex items-center space-x-4'>
+              <div className='min-w-[160px]'>
+                <EnhancedSelect
+                  value={
+                    severityOptions.find(
+                      (option) => option.value === selectedSeverity
+                    ) || null
+                  }
+                  onChange={(selectedOption) => {
+                    if (selectedOption && !Array.isArray(selectedOption)) {
+                      setSelectedSeverity(
+                        selectedOption.value as typeof selectedSeverity
+                      );
+                    }
+                  }}
+                  options={severityOptions}
+                  placeholder='All Severity'
+                  size='md'
+                  variant='default'
+                  isSearchable={false}
+                  isClearable={false}
+                  className='w-full'
+                />
+              </div>
+
+              <label className='flex items-center space-x-2 text-sm font-semibold text-neutral-800'>
+                <input
+                  type='checkbox'
+                  checked={showOnlyUnread}
+                  onChange={(e) => setShowOnlyUnread(e.target.checked)}
+                  className='w-4 h-4 rounded border-2 border-neutral-300 text-blue-600 focus:ring-2 focus:ring-blue-500 focus:ring-offset-0'
+                />
+                <span>Unread only</span>
+              </label>
+            </div>
           </div>
         )}
       </div>

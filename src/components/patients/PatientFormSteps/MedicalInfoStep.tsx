@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { useFormContext, useFieldArray } from 'react-hook-form';
 import { PatientFormData } from '@/lib/validations';
 import { Input } from '@/design-system/components/forms/Input';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { Button } from '@/design-system/components/forms/Button';
 import { FormField } from '@/components/ui/FormField';
 import { Badge } from '@/design-system/components/data-display/Badge';
@@ -20,6 +21,30 @@ interface MedicalInfoStepProps {
 
 const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'] as const;
 const PATIENT_STATUS = ['active', 'inactive', 'critical'] as const;
+
+// Options for EnhancedSelect
+const bloodTypeOptions = [
+  { value: '', label: 'Select blood type', color: 'default' as const },
+  ...BLOOD_TYPES.map((type) => ({
+    value: type,
+    label: type,
+    color: 'default' as const
+  }))
+];
+
+const patientStatusOptions = PATIENT_STATUS.map((status) => {
+  const getStatusColor = (status: string): 'green' | 'red' | 'default' => {
+    if (status === 'active') return 'green';
+    if (status === 'critical') return 'red';
+    return 'default';
+  };
+
+  return {
+    value: status,
+    label: status.charAt(0).toUpperCase() + status.slice(1),
+    color: getStatusColor(status)
+  };
+});
 
 export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
   const {
@@ -60,12 +85,12 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
     }
   };
 
-  const handleRemoveAllergy = (index: number) => {
-    setAllergies((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveAllergy = (allergy: string) => {
+    setAllergies((prev) => prev.filter((item) => item !== allergy));
   };
 
-  const handleRemoveCondition = (index: number) => {
-    setConditions((prev) => prev.filter((_, i) => i !== index));
+  const handleRemoveCondition = (condition: string) => {
+    setConditions((prev) => prev.filter((item) => item !== condition));
   };
 
   const handleAddMedication = () => {
@@ -100,18 +125,21 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
           required
           error={errors.medicalInfo?.bloodType?.message}
         >
-          <select
-            {...register('medicalInfo.bloodType')}
-            disabled={disabled}
-            className='w-full px-4 py-3 border-2 border-neutral-200 rounded-xl text-sm font-bold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-neutral-50 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
-          >
-            <option value='' className='font-bold text-neutral-500 bg-neutral-50 py-2'>Select blood type</option>
-            {BLOOD_TYPES.map((type) => (
-              <option key={type} value={type} className='font-bold text-neutral-800 bg-white py-2'>
-                {type}
-              </option>
-            ))}
-          </select>
+          <EnhancedSelect
+            value={bloodTypeOptions.find(option => option.value === watch('medicalInfo.bloodType')) || null}
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setValue('medicalInfo.bloodType', selectedOption.value);
+              }
+            }}
+            options={bloodTypeOptions}
+            placeholder='Select blood type'
+            variant='default'
+            size='md'
+            isSearchable={false}
+            isClearable={false}
+            className='w-full'
+          />
         </FormField>
 
         <FormField
@@ -119,17 +147,28 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
           required
           error={errors.medicalInfo?.status?.message}
         >
-          <select
+          <Select
             {...register('medicalInfo.status')}
             disabled={disabled}
-            className='w-full px-4 py-3 border-2 border-neutral-200 rounded-xl text-sm font-bold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-neutral-50 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
-          >
-            {PATIENT_STATUS.map((status) => (
-              <option key={status} value={status} className='font-bold text-neutral-800 bg-white py-2'>
-                {status.charAt(0).toUpperCase() + status.slice(1)}
-              </option>
-            ))}
-          </select>
+            options={PATIENT_STATUS.map((status) => {
+              const getStatusColor = (
+                status: string
+              ): 'green' | 'red' | 'default' => {
+                if (status === 'active') return 'green';
+                if (status === 'critical') return 'red';
+                return 'default';
+              };
+
+              return {
+                value: status,
+                label: status.charAt(0).toUpperCase() + status.slice(1),
+                color: getStatusColor(status)
+              };
+            })}
+            variant='healthcare'
+            size='md'
+            className='w-full'
+          />
         </FormField>
       </div>
 
@@ -178,9 +217,9 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
             {/* Display allergies */}
             {allergies.length > 0 && (
               <div className='flex flex-wrap gap-2'>
-                {allergies.map((allergy, index) => (
+                {allergies.map((allergy) => (
                   <Badge
-                    key={index}
+                    key={allergy}
                     variant='secondary'
                     className='flex items-center gap-1'
                   >
@@ -188,7 +227,7 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
                     {!disabled && (
                       <button
                         type='button'
-                        onClick={() => handleRemoveAllergy(index)}
+                        onClick={() => handleRemoveAllergy(allergy)}
                         className='ml-1 hover:text-red-600'
                       >
                         <X className='w-3 h-3' />
@@ -236,9 +275,9 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
             {/* Display conditions */}
             {conditions.length > 0 && (
               <div className='flex flex-wrap gap-2'>
-                {conditions.map((condition, index) => (
+                {conditions.map((condition) => (
                   <Badge
-                    key={index}
+                    key={condition}
                     variant='secondary'
                     className='flex items-center gap-1'
                   >
@@ -246,7 +285,7 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
                     {!disabled && (
                       <button
                         type='button'
-                        onClick={() => handleRemoveCondition(index)}
+                        onClick={() => handleRemoveCondition(condition)}
                         className='ml-1 hover:text-red-600'
                       >
                         <X className='w-3 h-3' />

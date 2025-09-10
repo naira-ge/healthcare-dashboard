@@ -9,6 +9,7 @@ import React, { useState, useCallback } from 'react';
 import { useFormContext, useFieldArray } from 'react-hook-form';
 import { PatientFormData } from '@/lib/validations';
 import { Button } from '@/design-system/components/forms/Button';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { FormField } from '@/components/ui/FormField';
 import { Badge } from '@/design-system/components/data-display/Badge';
 import { Upload, File, X, Download, Eye } from 'lucide-react';
@@ -24,6 +25,13 @@ const DOCUMENT_TYPES = [
   { value: 'test_result', label: 'Test Result' },
   { value: 'other', label: 'Other' }
 ] as const;
+
+// Options for EnhancedSelect
+const documentTypeOptions = DOCUMENT_TYPES.map((type) => ({
+  value: type.value,
+  label: type.label,
+  color: 'default' as const
+}));
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const ALLOWED_FILE_TYPES = [
@@ -150,17 +158,26 @@ export function DocumentsStep({ disabled = false }: DocumentsStepProps) {
             {/* Document Type Selection */}
             <div className='max-w-xs mx-auto mb-4'>
               <FormField label='Document Type'>
-                <select
+                <EnhancedSelect
                   id='documentType'
-                  className='w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500'
-                  defaultValue='medical_record'
-                >
-                  {DOCUMENT_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
+                  value={
+                    documentTypeOptions.find(
+                      (option) => option.value === 'medical_record'
+                    ) || null
+                  }
+                  onChange={(selectedOption) => {
+                    if (selectedOption && !Array.isArray(selectedOption)) {
+                      // Handle document type change if needed
+                    }
+                  }}
+                  options={documentTypeOptions}
+                  placeholder='Select document type'
+                  variant='default'
+                  size='md'
+                  isSearchable={false}
+                  isClearable={false}
+                  className='w-full'
+                />
               </FormField>
             </div>
 

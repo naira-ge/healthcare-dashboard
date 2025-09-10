@@ -30,7 +30,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
-import { Select } from '@/design-system/components/forms/Select';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { FilterControls } from '@/design-system/components/layout/FilterControls';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { PatientStatusBadge } from '@/design-system/components/healthcare/PatientStatusBadge';
@@ -38,7 +38,7 @@ import { UrgencyIndicator } from '@/design-system/components/healthcare/UrgencyI
 import { ModernPatientCard } from './ModernPatientCard';
 import { usePatients } from '@/hooks/usePatients';
 import { calculateAge, formatDate, formatPhoneNumber } from '@/lib/utils';
-import { Patient } from '@/types/patient';
+import { Patient, PatientSummary } from '@/types/patient';
 import { useGlobalSearch } from '@/context/GlobalSearchContext';
 import Link from 'next/link';
 
@@ -53,15 +53,23 @@ interface SortConfig {
   direction: SortDirection;
 }
 
+// Status options for the enhanced select
+const statusOptions = [
+  { value: 'all', label: 'All Status', color: 'default' as const },
+  { value: 'active', label: 'Active', color: 'green' as const },
+  { value: 'inactive', label: 'Inactive', color: 'default' as const },
+  { value: 'critical', label: 'Critical', color: 'red' as const }
+];
+
 // Patient Card Component (Grid View)
 interface PatientCardProps {
-  patient: Patient;
+  patient: PatientSummary;
 }
 
 function PatientCard({ patient }: PatientCardProps) {
-  const age = calculateAge(patient.dateOfBirth);
-  const lastVisit = patient.medicalInfo?.lastVisit;
-  const status = patient.medicalInfo?.status || 'inactive';
+  const age = patient.age;
+  const lastVisit = patient.lastVisit;
+  const status = patient.status;
 
   return (
     <div className='bg-white rounded-lg border border-neutral-200 p-6 shadow-sm hover:shadow-md transition-shadow'>
@@ -79,7 +87,7 @@ function PatientCard({ patient }: PatientCardProps) {
               {patient.firstName} {patient.lastName}
             </h3>
             <p className='text-sm text-neutral-500'>
-              {age > 0 ? `${age} years old` : 'Age unknown'}
+              {age > 0 && !isNaN(age) ? `${age} years old` : 'Age unknown'}
             </p>
           </div>
         </div>
@@ -130,9 +138,9 @@ function PatientCard({ patient }: PatientCardProps) {
 
 // Patient Row Component (List View)
 function PatientRow({ patient }: PatientCardProps) {
-  const age = calculateAge(patient.dateOfBirth);
-  const lastVisit = patient.medicalInfo?.lastVisit;
-  const status = patient.medicalInfo?.status || 'inactive';
+  const age = patient.age;
+  const lastVisit = patient.lastVisit;
+  const status = patient.status;
   const urgencyLevel =
     status === 'critical'
       ? 'critical'
@@ -167,7 +175,7 @@ function PatientRow({ patient }: PatientCardProps) {
 
       {/* Age */}
       <td className='px-6 py-4 text-sm text-neutral-900'>
-        {age > 0 ? `${age} years` : 'Unknown'}
+        {age > 0 && !isNaN(age) ? `${age} years` : 'Unknown'}
       </td>
 
       {/* Last Visit */}
@@ -390,29 +398,21 @@ export function PatientListPage() {
           bValue = `${b.firstName} ${b.lastName}`.toLowerCase();
           break;
         case 'age':
-          aValue = calculateAge(a.dateOfBirth);
-          bValue = calculateAge(b.dateOfBirth);
+          aValue = a.age;
+          bValue = b.age;
           break;
         case 'lastVisit':
-          aValue = new Date(a.medicalInfo?.lastVisit || a.updatedAt);
-          bValue = new Date(b.medicalInfo?.lastVisit || b.updatedAt);
+          aValue = new Date(a.lastVisit);
+          bValue = new Date(b.lastVisit);
           break;
         case 'status':
           const statusPriority = { critical: 3, active: 2, inactive: 1 };
-          aValue =
-            statusPriority[
-              (a.medicalInfo?.status as keyof typeof statusPriority) ||
-                'inactive'
-            ];
-          bValue =
-            statusPriority[
-              (b.medicalInfo?.status as keyof typeof statusPriority) ||
-                'inactive'
-            ];
+          aValue = statusPriority[a.status as keyof typeof statusPriority];
+          bValue = statusPriority[b.status as keyof typeof statusPriority];
           break;
         case 'createdAt':
-          aValue = new Date(a.createdAt);
-          bValue = new Date(b.createdAt);
+          aValue = new Date(a.lastVisit); // PatientSummary doesn't have createdAt, use lastVisit
+          bValue = new Date(b.lastVisit);
           break;
         default:
           return 0;
@@ -495,25 +495,25 @@ export function PatientListPage() {
   return (
     <div className='space-y-6'>
       {/* Header */}
-      <div className='bg-gradient-to-r from-white via-blue-50/30 to-white rounded-2xl border border-blue-100/50 p-6 shadow-sm'>
+      <div className='bg-white rounded-2xl border border-neutral-200 shadow-sm p-6'>
         <div className='flex flex-col lg:flex-row lg:items-center justify-between gap-4'>
           <div>
-            <h1 className='text-3xl font-bold bg-gradient-to-r from-neutral-900 to-neutral-700 bg-clip-text text-transparent'>
+            <h1 className='text-3xl font-bold text-neutral-900'>
               Patient Management
             </h1>
             <p className='text-neutral-600 font-medium mt-1'>
-              Comprehensive healthcare patient monitoring and management system
+              Manage and monitor all patients in your healthcare facility
             </p>
-            <div className='flex items-center space-x-4 mt-3'>
+            <div className='flex items-center space-x-6 mt-4'>
               <div className='flex items-center space-x-2'>
-                <div className='w-2 h-2 bg-green-500 rounded-full animate-pulse'></div>
-                <span className='text-sm font-medium text-neutral-600'>
+                <div className='w-3 h-3 bg-green-500 rounded-full'></div>
+                <span className='text-sm font-semibold text-neutral-700'>
                   {patients.length} Total Patients
                 </span>
               </div>
               <div className='flex items-center space-x-2'>
-                <div className='w-2 h-2 bg-blue-500 rounded-full'></div>
-                <span className='text-sm font-medium text-neutral-600'>
+                <div className='w-3 h-3 bg-blue-500 rounded-full'></div>
+                <span className='text-sm font-semibold text-neutral-700'>
                   {filteredPatients.length} Showing
                 </span>
               </div>
@@ -540,63 +540,65 @@ export function PatientListPage() {
       </div>
 
       {/* Controls */}
-      <div className='bg-white rounded-2xl border border-neutral-200/60 shadow-sm p-6'>
-        <div className='flex flex-col lg:flex-row gap-4'>
+      <div className='bg-white rounded-xl border border-neutral-200 shadow-sm p-4'>
+        <div className='flex items-center gap-4'>
           {/* Search */}
           <div className='flex-1'>
-            <div className='relative'>
-              <Search className='absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400' />
-              <SearchInput
-                placeholder='Search patients by name, email, phone, or ID...'
-                value={localSearchQuery}
-                onChange={setLocalSearchQuery}
-                className='w-full pl-11 bg-gradient-to-r from-neutral-50 to-white border-neutral-200 focus:border-blue-400 focus:ring-blue-400/20 font-medium rounded-xl h-12 shadow-inner'
-              />
-            </div>
+            <SearchInput
+              placeholder='Search patients by name, email, phone, or ID...'
+              value={localSearchQuery}
+              onChange={setLocalSearchQuery}
+              className='w-full'
+            />
           </div>
 
           {/* Status Filter */}
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            options={[
-              { value: 'all', label: 'All Status', color: 'default' },
-              { value: 'active', label: 'Active', color: 'green' },
-              { value: 'inactive', label: 'Inactive', color: 'default' },
-              { value: 'critical', label: 'Critical', color: 'red' }
-            ]}
-            variant='healthcare'
+          <EnhancedSelect
+            value={
+              statusOptions.find((option) => option.value === statusFilter) ||
+              null
+            }
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setStatusFilter(selectedOption.value as StatusFilter);
+              }
+            }}
+            options={statusOptions}
+            placeholder='All Status'
             size='md'
+            variant='default'
+            isSearchable={false}
+            isClearable={false}
             className='min-w-[140px]'
           />
 
-          {/* Enhanced View Mode Toggle */}
-          <div className='flex bg-gradient-to-r from-neutral-100 to-neutral-50 rounded-xl p-1.5 shadow-inner border border-neutral-200'>
+          {/* View Mode Toggle */}
+          <div className='flex bg-neutral-100 rounded-lg p-1'>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('list')}
               className={cn(
-                'inline-flex items-center gap-2 rounded-lg font-bold tracking-wide transition-all duration-300 transform px-3 py-2',
+                'px-3 py-2 rounded-md transition-all duration-200',
                 viewMode === 'list'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
-                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
               )}
             >
-              <List className='w-4 h-4 flex-shrink-0' />
+              <List className='w-4 h-4' />
             </Button>
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('grid')}
               className={cn(
-                'inline-flex items-center gap-2 rounded-lg font-bold tracking-wide transition-all duration-300 transform px-3 py-2',
+                'px-3 py-2 rounded-md transition-all duration-200',
                 viewMode === 'grid'
-                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
-                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
+                  ? 'bg-white text-blue-600 shadow-sm'
+                  : 'text-neutral-600 hover:text-neutral-900'
               )}
             >
-              <Grid className='w-4 h-4 flex-shrink-0' />
+              <Grid className='w-4 h-4' />
             </Button>
           </div>
         </div>
@@ -658,11 +660,11 @@ export function PatientListPage() {
           )}
         </>
       ) : (
-        <div className='bg-white rounded-2xl border border-neutral-200/60 shadow-sm overflow-hidden'>
+        <div className='bg-white rounded-xl border border-neutral-200 shadow-sm overflow-hidden'>
           <table className='min-w-full divide-y divide-neutral-200'>
-            <thead className='bg-gradient-to-r from-neutral-50 to-neutral-100/50'>
+            <thead className='bg-neutral-50'>
               <tr>
-                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider w-4'>
+                <th className='px-6 py-4 text-left text-xs font-semibold text-neutral-700 uppercase tracking-wider w-4'>
                   Status
                 </th>
                 <SortHeader
@@ -689,10 +691,10 @@ export function PatientListPage() {
                   sortConfig={sortConfig}
                   onSort={handleSort}
                 />
-                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-semibold text-neutral-700 uppercase tracking-wider'>
                   Contact
                 </th>
-                <th className='px-6 py-4 text-left text-xs font-bold text-neutral-600 uppercase tracking-wider'>
+                <th className='px-6 py-4 text-left text-xs font-semibold text-neutral-700 uppercase tracking-wider'>
                   Actions
                 </th>
               </tr>

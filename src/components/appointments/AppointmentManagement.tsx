@@ -28,7 +28,7 @@ import {
 import { cn, formatDate, formatTime } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
-import { Select } from '@/design-system/components/forms/Select';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { Badge } from '@/design-system/components/data-display/Badge';
 
 // Helper functions
@@ -226,6 +226,16 @@ type StatusFilter =
   | 'completed'
   | 'cancelled';
 
+// Options for EnhancedSelect
+const statusOptions = [
+  { value: 'all', label: 'All Status', color: 'default' as const },
+  { value: 'scheduled', label: 'Scheduled', color: 'blue' as const },
+  { value: 'confirmed', label: 'Confirmed', color: 'green' as const },
+  { value: 'in-progress', label: 'In Progress', color: 'orange' as const },
+  { value: 'completed', label: 'Completed', color: 'emerald' as const },
+  { value: 'cancelled', label: 'Cancelled', color: 'red' as const }
+];
+
 interface SortConfig {
   field: SortField;
   direction: SortDirection;
@@ -395,7 +405,7 @@ function ModernAppointmentCard({
           {/* Actions - matching patient card style */}
           <div className='flex space-x-2'>
             <Button
-              variant='outline'
+              variant='secondary'
               size='sm'
               className='flex-1 font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300'
             >
@@ -403,7 +413,7 @@ function ModernAppointmentCard({
               View
             </Button>
             <Button
-              variant='outline'
+              variant='secondary'
               size='sm'
               className='flex-1 font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300'
             >
@@ -487,7 +497,7 @@ function ModernAppointmentCard({
         {appointment.isVirtual && (
           <div className='mt-1'>
             <Badge
-              variant='outline'
+              variant='secondary'
               className='text-xs bg-indigo-50 text-indigo-600 border-indigo-200'
             >
               Virtual
@@ -688,7 +698,7 @@ export function AppointmentManagement() {
             </Button>
 
             <Button
-              variant='outline'
+              variant='secondary'
               className='flex items-center space-x-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-semibold'
             >
               <Download className='w-4 h-4' />
@@ -715,26 +725,29 @@ export function AppointmentManagement() {
           </div>
 
           {/* Status Filter */}
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            options={[
-              { value: 'all', label: 'All Status', color: 'default' },
-              { value: 'scheduled', label: 'Scheduled', color: 'blue' },
-              { value: 'confirmed', label: 'Confirmed', color: 'green' },
-              { value: 'in-progress', label: 'In Progress', color: 'orange' },
-              { value: 'completed', label: 'Completed', color: 'emerald' },
-              { value: 'cancelled', label: 'Cancelled', color: 'red' }
-            ]}
-            variant='healthcare'
+          <EnhancedSelect
+            value={
+              statusOptions.find((option) => option.value === statusFilter) ||
+              null
+            }
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setStatusFilter(selectedOption.value as StatusFilter);
+              }
+            }}
+            options={statusOptions}
+            placeholder='All Status'
+            variant='default'
             size='md'
+            isSearchable={false}
+            isClearable={false}
             className='min-w-[140px]'
           />
 
           {/* Enhanced View Mode Toggle */}
           <div className='flex bg-gradient-to-r from-neutral-100 to-neutral-50 rounded-xl p-1.5 shadow-inner border border-neutral-200'>
             <Button
-              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              variant={viewMode === 'list' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('list')}
               className={cn(
@@ -747,7 +760,7 @@ export function AppointmentManagement() {
               <List className='w-4 h-4' />
             </Button>
             <Button
-              variant={viewMode === 'grid' ? 'default' : 'ghost'}
+              variant={viewMode === 'grid' ? 'primary' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('grid')}
               className={cn(
@@ -779,7 +792,7 @@ export function AppointmentManagement() {
                 setSearchQuery('');
                 setStatusFilter('all');
               }}
-              variant='outline'
+              variant='secondary'
             >
               Clear filters
             </Button>

@@ -32,7 +32,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
-import { Select } from '@/design-system/components/forms/Select';
+import { EnhancedSelect } from '@/design-system/components/forms/EnhancedSelect';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { Badge } from '@/design-system/components/data-display/Badge';
 import { formatDate } from '@/lib/utils';
@@ -143,6 +143,22 @@ type SortDirection = 'asc' | 'desc';
 type ViewMode = 'list' | 'grid';
 type RoleFilter = 'all' | UserRole;
 type StatusFilter = 'all' | 'active' | 'inactive' | 'suspended';
+
+// Options for EnhancedSelect
+const roleOptions = [
+  { value: 'all', label: 'All Roles', color: 'default' as const },
+  { value: 'admin', label: 'Administrator', color: 'purple' as const },
+  { value: 'doctor', label: 'Doctor', color: 'blue' as const },
+  { value: 'nurse', label: 'Nurse', color: 'green' as const },
+  { value: 'receptionist', label: 'Receptionist', color: 'orange' as const }
+];
+
+const statusOptions = [
+  { value: 'all', label: 'All Status', color: 'default' as const },
+  { value: 'active', label: 'Active', color: 'green' as const },
+  { value: 'inactive', label: 'Inactive', color: 'default' as const },
+  { value: 'suspended', label: 'Suspended', color: 'red' as const }
+];
 
 interface SortConfig {
   field: SortField;
@@ -634,33 +650,41 @@ export function UserManagement() {
           </div>
 
           {/* Role Filter */}
-          <Select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
-            options={[
-              { value: 'all', label: 'All Roles', color: 'default' },
-              { value: 'admin', label: 'Administrator', color: 'purple' },
-              { value: 'doctor', label: 'Doctor', color: 'blue' },
-              { value: 'nurse', label: 'Nurse', color: 'green' },
-              { value: 'receptionist', label: 'Receptionist', color: 'orange' }
-            ]}
-            variant='form'
+          <EnhancedSelect
+            value={
+              roleOptions.find((option) => option.value === roleFilter) || null
+            }
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setRoleFilter(selectedOption.value as RoleFilter);
+              }
+            }}
+            options={roleOptions}
+            placeholder='All Roles'
+            variant='default'
             size='md'
+            isSearchable={false}
+            isClearable={false}
             className='min-w-[140px]'
           />
 
           {/* Status Filter */}
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            options={[
-              { value: 'all', label: 'All Status', color: 'default' },
-              { value: 'active', label: 'Active', color: 'green' },
-              { value: 'inactive', label: 'Inactive', color: 'default' },
-              { value: 'suspended', label: 'Suspended', color: 'red' }
-            ]}
-            variant='form'
+          <EnhancedSelect
+            value={
+              statusOptions.find((option) => option.value === statusFilter) ||
+              null
+            }
+            onChange={(selectedOption) => {
+              if (selectedOption && !Array.isArray(selectedOption)) {
+                setStatusFilter(selectedOption.value as StatusFilter);
+              }
+            }}
+            options={statusOptions}
+            placeholder='All Status'
+            variant='default'
             size='md'
+            isSearchable={false}
+            isClearable={false}
             className='min-w-[120px]'
           />
 

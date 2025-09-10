@@ -64,6 +64,12 @@ export function calculateAge(dateOfBirth: string | Date): number {
     return 0;
   }
 
+  // Check if birth date is in the future
+  if (birthDate > today) {
+    console.warn('Birth date is in the future:', dateOfBirth);
+    return 0;
+  }
+
   let age = today.getFullYear() - birthDate.getFullYear();
   const monthDiff = today.getMonth() - birthDate.getMonth();
 
@@ -72,6 +78,17 @@ export function calculateAge(dateOfBirth: string | Date): number {
     (monthDiff === 0 && today.getDate() < birthDate.getDate())
   ) {
     age--;
+  }
+
+  // Ensure age is not negative and not unreasonably high
+  if (age < 0) {
+    console.warn('Calculated negative age for:', dateOfBirth);
+    return 0;
+  }
+
+  if (age > 150) {
+    console.warn('Calculated age over 150 for:', dateOfBirth);
+    return 0;
   }
 
   return age;
