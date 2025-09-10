@@ -28,6 +28,7 @@ import {
 import { cn, formatDate, formatTime } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
+import { Select } from '@/design-system/components/forms/Select';
 import { Badge } from '@/design-system/components/data-display/Badge';
 
 // Helper functions
@@ -62,6 +63,32 @@ function getStatusIndicatorColor(status: Appointment['status']): string {
       return 'bg-red-500';
     default:
       return 'bg-neutral-400';
+  }
+}
+
+function getStatusVariant(
+  status: Appointment['status']
+):
+  | 'info'
+  | 'warning'
+  | 'success'
+  | 'primary'
+  | 'secondary'
+  | 'danger'
+  | 'neutral' {
+  switch (status) {
+    case 'confirmed':
+      return 'success';
+    case 'in-progress':
+      return 'warning';
+    case 'completed':
+      return 'primary';
+    case 'cancelled':
+      return 'danger';
+    case 'no-show':
+      return 'secondary';
+    default:
+      return 'info';
   }
 }
 
@@ -251,13 +278,27 @@ function ModernAppointmentCard({
     appointmentDateTime.toDateString() === new Date().toDateString();
 
   if (viewMode === 'grid') {
+    // Extract patient initials
+    const patientInitials = appointment.patientName
+      .split(' ')
+      .map((name) => name[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+
     return (
       <div className='group bg-white rounded-2xl border border-neutral-200/60 shadow-sm hover:shadow-xl hover:shadow-blue-500/5 transition-all duration-300 overflow-hidden relative'>
         {/* Status indicator bar */}
         <div
           className={cn(
             'absolute top-0 left-0 right-0 h-1',
-            getStatusBarColor(appointment.status)
+            appointment.status === 'confirmed'
+              ? 'bg-gradient-to-r from-green-500 to-emerald-500'
+              : appointment.status === 'in-progress'
+              ? 'bg-gradient-to-r from-orange-500 to-red-500'
+              : appointment.status === 'completed'
+              ? 'bg-gradient-to-r from-blue-500 to-indigo-500'
+              : 'bg-gradient-to-r from-neutral-300 to-neutral-400'
           )}
         />
 
@@ -266,8 +307,10 @@ function ModernAppointmentCard({
           <div className='flex items-start justify-between mb-4'>
             <div className='flex items-center space-x-3'>
               <div className='relative'>
-                <div className='w-12 h-12 bg-gradient-to-br from-indigo-100 to-purple-100 rounded-2xl flex items-center justify-center shadow-inner'>
-                  <Calendar className='w-6 h-6 text-indigo-600' />
+                <div className='w-12 h-12 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center shadow-inner'>
+                  <span className='text-blue-700 font-bold text-lg'>
+                    {patientInitials}
+                  </span>
                 </div>
                 {appointment.priority === 'urgent' && (
                   <div className='absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white shadow-sm' />
@@ -278,104 +321,99 @@ function ModernAppointmentCard({
                   {appointment.patientName}
                 </h3>
                 <p className='text-sm text-neutral-500 font-medium'>
-                  {appointment.doctorName} • {appointment.department}
+                  {formatDate(appointmentDateTime)} at{' '}
+                  {formatTime(appointmentDateTime)}
                 </p>
               </div>
             </div>
-            <div className='flex items-center space-x-2'>
-              <PriorityIndicator priority={appointment.priority} />
-              <AppointmentStatusBadge status={appointment.status} />
-            </div>
+            <Badge
+              variant={getStatusVariant(appointment.status)}
+              className='font-semibold text-xs'
+            >
+              {appointment.status.replace('-', ' ').toUpperCase()}
+            </Badge>
           </div>
 
-          {/* Time & Details */}
+          {/* Info sections - matching patient card structure */}
           <div className='grid grid-cols-2 gap-3 mb-4'>
-            <div className='bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-100/50'>
-              <div className='flex items-center space-x-2'>
+            <div className='bg-blue-50/50 rounded-xl p-3 border border-blue-100/30'>
+              <div className='flex items-center space-x-2 mb-1'>
                 <Clock className='w-4 h-4 text-blue-600' />
-                <span className='text-xs font-medium text-blue-700'>Time</span>
-              </div>
-              <p className='text-sm font-bold text-blue-900 mt-1'>
-                {formatTime(appointmentDateTime)}
-              </p>
-              <p className='text-xs text-blue-700'>
-                {isToday ? 'Today' : formatDate(appointmentDateTime)}
-              </p>
-            </div>
-            <div className='bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-3 border border-purple-100/50'>
-              <div className='flex items-center space-x-2'>
-                <Activity className='w-4 h-4 text-purple-600' />
-                <span className='text-xs font-medium text-purple-700'>
-                  Type
+                <span className='text-xs font-bold text-blue-700 uppercase tracking-wide'>
+                  Duration
                 </span>
               </div>
-              <p className='text-sm font-bold text-purple-900 mt-1 capitalize'>
-                {appointment.type}
-              </p>
-              <p className='text-xs text-purple-700'>
+              <p className='text-sm font-bold text-neutral-800'>
                 {appointment.duration} min
               </p>
             </div>
+            <div className='bg-green-50/50 rounded-xl p-3 border border-green-100/30'>
+              <div className='flex items-center space-x-2 mb-1'>
+                <Activity className='w-4 h-4 text-green-600' />
+                <span className='text-xs font-bold text-green-700 uppercase tracking-wide'>
+                  Type
+                </span>
+              </div>
+              <p className='text-sm font-bold text-neutral-800 capitalize'>
+                {appointment.type}
+              </p>
+            </div>
           </div>
 
-          {/* Reason */}
-          <div className='mb-4'>
-            <div className='text-xs font-semibold text-neutral-600 mb-1'>
-              Reason
-            </div>
-            <p className='text-sm text-neutral-700 leading-relaxed'>
-              {appointment.reason}
-            </p>
-          </div>
-
-          {/* Virtual indicator */}
-          {appointment.isVirtual && (
-            <div className='mb-4'>
-              <Badge
-                variant='secondary'
-                className='bg-indigo-50 text-indigo-700 border-indigo-200'
-              >
-                Virtual Appointment
-              </Badge>
-            </div>
-          )}
-
-          {/* Contact Info */}
-          <div className='space-y-2 mb-4'>
-            <div className='flex items-center text-sm text-neutral-600'>
-              <Mail className='w-4 h-4 mr-2 text-neutral-400 flex-shrink-0' />
-              <span className='truncate font-medium'>
-                {appointment.patientEmail}
+          {/* Doctor & Department */}
+          <div className='bg-neutral-50/50 rounded-xl p-3 border border-neutral-200/30 mb-4'>
+            <div className='flex items-center space-x-2 mb-1'>
+              <User className='w-4 h-4 text-neutral-600' />
+              <span className='text-xs font-bold text-neutral-700 uppercase tracking-wide'>
+                Provider
               </span>
             </div>
-            <div className='flex items-center text-sm text-neutral-600'>
-              <Phone className='w-4 h-4 mr-2 text-neutral-400 flex-shrink-0' />
-              <span className='font-medium'>{appointment.patientPhone}</span>
-            </div>
+            <p className='text-sm font-bold text-neutral-800'>
+              Dr. {appointment.doctorName}
+            </p>
+            <p className='text-xs text-neutral-600'>{appointment.department}</p>
           </div>
 
-          {/* Actions */}
-          <div className='flex space-x-2 pt-4 border-t border-neutral-100'>
+          {/* Contact info */}
+          <div className='space-y-2 mb-4'>
+            <div className='flex items-center space-x-2 text-sm text-neutral-600'>
+              <Mail className='w-4 h-4' />
+              <span className='truncate'>{appointment.patientEmail}</span>
+            </div>
+            <div className='flex items-center space-x-2 text-sm text-neutral-600'>
+              <Phone className='w-4 h-4' />
+              <span>{appointment.patientPhone}</span>
+            </div>
+            {appointment.isVirtual && (
+              <div className='flex items-center space-x-2 text-sm text-neutral-600'>
+                <Activity className='w-4 h-4' />
+                <span>Virtual Meeting</span>
+              </div>
+            )}
+          </div>
+
+          {/* Actions - matching patient card style */}
+          <div className='flex space-x-2'>
             <Button
               variant='outline'
               size='sm'
-              className='flex-1 font-medium hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700 transition-all duration-200'
+              className='flex-1 font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300'
             >
-              <Eye className='w-4 h-4 mr-1' />
+              <Eye className='w-4 h-4 mr-2' />
               View
             </Button>
             <Button
               variant='outline'
               size='sm'
-              className='flex-1 font-medium hover:bg-green-50 hover:border-green-200 hover:text-green-700 transition-all duration-200'
+              className='flex-1 font-semibold hover:shadow-lg hover:scale-105 transition-all duration-300'
             >
-              <Edit className='w-4 h-4 mr-1' />
+              <Edit className='w-4 h-4 mr-2' />
               Edit
             </Button>
             <Button
               variant='ghost'
               size='sm'
-              className='px-3 hover:bg-neutral-50'
+              className='px-3 hover:bg-neutral-100 hover:shadow-md rounded-xl transition-all duration-300'
             >
               <MoreHorizontal className='w-4 h-4' />
             </Button>
@@ -677,30 +715,33 @@ export function AppointmentManagement() {
           </div>
 
           {/* Status Filter */}
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className='px-4 py-3 border border-neutral-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-400 bg-gradient-to-r from-neutral-50 to-white shadow-inner min-w-[140px]'
-          >
-            <option value='all'>All Status</option>
-            <option value='scheduled'>Scheduled</option>
-            <option value='confirmed'>Confirmed</option>
-            <option value='in-progress'>In Progress</option>
-            <option value='completed'>Completed</option>
-            <option value='cancelled'>Cancelled</option>
-          </select>
+            options={[
+              { value: 'all', label: 'All Status', color: 'default' },
+              { value: 'scheduled', label: 'Scheduled', color: 'blue' },
+              { value: 'confirmed', label: 'Confirmed', color: 'green' },
+              { value: 'in-progress', label: 'In Progress', color: 'orange' },
+              { value: 'completed', label: 'Completed', color: 'emerald' },
+              { value: 'cancelled', label: 'Cancelled', color: 'red' }
+            ]}
+            variant='healthcare'
+            size='md'
+            className='min-w-[140px]'
+          />
 
-          {/* View Mode Toggle */}
-          <div className='flex bg-neutral-100 rounded-xl p-1 shadow-inner'>
+          {/* Enhanced View Mode Toggle */}
+          <div className='flex bg-gradient-to-r from-neutral-100 to-neutral-50 rounded-xl p-1.5 shadow-inner border border-neutral-200'>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('list')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'rounded-lg font-bold tracking-wide transition-all duration-300 transform',
                 viewMode === 'list'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
               <List className='w-4 h-4' />
@@ -710,10 +751,10 @@ export function AppointmentManagement() {
               size='sm'
               onClick={() => setViewMode('grid')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'rounded-lg font-bold tracking-wide transition-all duration-300 transform',
                 viewMode === 'grid'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
               <Grid className='w-4 h-4' />

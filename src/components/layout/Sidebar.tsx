@@ -67,18 +67,18 @@ export function Sidebar() {
         )}
       >
         <div className='flex flex-col h-full'>
-          {/* Sidebar toggle */}
-          <div className='flex justify-end p-2'>
+          {/* Enhanced Sidebar toggle */}
+          <div className='flex justify-end p-3'>
             <Button
               variant='ghost'
               size='icon'
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className='h-8 w-8'
-              aria-label='Toggle sidebar'
+              className='h-9 w-9 rounded-xl hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 border border-transparent hover:border-blue-200 shadow-sm hover:shadow-md'
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
             >
               <ChevronLeft
                 className={cn(
-                  'h-4 w-4 transition-transform duration-200',
+                  'h-5 w-5 transition-all duration-300 text-neutral-600 hover:text-blue-600',
                   !sidebarOpen && 'rotate-180'
                 )}
               />
@@ -95,10 +95,10 @@ export function Sidebar() {
                 <Link key={item.name} href={item.href}>
                   <div
                     className={cn(
-                      'group flex items-center px-3 py-3 text-sm rounded-xl transition-all duration-300 relative overflow-hidden',
+                      'group flex items-center px-4 py-3.5 text-sm rounded-2xl transition-all duration-300 relative overflow-hidden',
                       isActive
-                        ? 'bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 text-neutral-800 shadow-lg border border-blue-200/60 font-bold'
-                        : 'text-neutral-600 hover:bg-gradient-to-r hover:from-neutral-50 hover:to-neutral-100 hover:text-neutral-800 font-medium hover:shadow-sm'
+                        ? 'bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white shadow-xl border-0 font-extrabold transform scale-[1.02]'
+                        : 'text-neutral-700 hover:bg-gradient-to-r hover:from-neutral-100 hover:to-neutral-50 hover:text-neutral-900 font-semibold hover:shadow-md hover:scale-[1.01]'
                     )}
                     title={
                       !sidebarOpen
@@ -106,40 +106,43 @@ export function Sidebar() {
                         : undefined
                     }
                   >
-                    {/* Active indicator line */}
+                    {/* Active indicator glow effect */}
                     {isActive && (
-                      <div className='absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-r-full' />
+                      <>
+                        <div className='absolute inset-0 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-400 opacity-90 rounded-2xl' />
+                        <div className='absolute left-0 top-0 bottom-0 w-1.5 bg-white rounded-r-full shadow-lg' />
+                      </>
                     )}
 
                     <Icon
                       className={cn(
-                        'flex-shrink-0 h-5 w-5 transition-all duration-300',
+                        'relative z-10 flex-shrink-0 h-5 w-5 transition-all duration-300',
                         isActive
-                          ? 'text-blue-600'
-                          : 'text-neutral-500 group-hover:text-neutral-700'
+                          ? 'text-white drop-shadow-sm'
+                          : 'text-neutral-600 group-hover:text-neutral-800'
                       )}
                     />
                     {sidebarOpen && (
                       <>
                         <span
                           className={cn(
-                            'ml-3 truncate transition-all duration-300',
+                            'relative z-10 ml-3 truncate transition-all duration-300',
                             isActive
-                              ? 'font-bold text-neutral-800'
-                              : 'font-medium'
+                              ? 'font-extrabold text-white drop-shadow-sm tracking-wide'
+                              : 'font-semibold text-neutral-700 group-hover:text-neutral-900'
                           )}
                         >
                           {item.name}
                         </span>
                         {item.badge && (
                           <Badge
-                            variant={isActive ? 'default' : 'outline'}
+                            variant={isActive ? 'secondary' : 'neutral'}
                             size='sm'
                             className={cn(
-                              'ml-auto transition-all duration-300',
+                              'relative z-10 ml-auto transition-all duration-300',
                               isActive
-                                ? 'bg-blue-100 text-blue-700 border-blue-200 font-semibold'
-                                : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                                ? 'bg-white/20 text-white border-white/30 font-bold backdrop-blur-sm shadow-lg'
+                                : 'bg-neutral-200 text-neutral-700 border-neutral-300 font-semibold hover:bg-neutral-300 hover:text-neutral-800'
                             )}
                           >
                             {item.badge}
@@ -153,17 +156,35 @@ export function Sidebar() {
             })}
           </nav>
 
-          {/* Footer - User status */}
+          {/* Enhanced Footer - System Status */}
           {sidebarOpen && (
-            <div className='p-4 border-t border-neutral-200'>
-              <div className='flex items-center'>
-                <div className='w-2 h-2 bg-green-500 rounded-full'></div>
-                <span className='ml-2 text-xs text-neutral-600'>
-                  System Online
-                </span>
-              </div>
-              <div className='mt-1 text-xs text-neutral-500'>
-                247 active patients
+            <div className='p-4 border-t border-neutral-200 bg-gradient-to-r from-neutral-50 to-neutral-100/50'>
+              <div className='space-y-3'>
+                <div className='flex items-center justify-between'>
+                  <div className='flex items-center'>
+                    <div className='w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-lg'></div>
+                    <span className='ml-2.5 text-xs font-bold text-neutral-800'>
+                      System Online
+                    </span>
+                  </div>
+                  <div className='text-xs font-medium text-green-600'>
+                    99.9%
+                  </div>
+                </div>
+                <div className='text-xs space-y-1'>
+                  <div className='flex justify-between'>
+                    <span className='text-neutral-600 font-medium'>
+                      Active Patients
+                    </span>
+                    <span className='font-bold text-neutral-800'>247</span>
+                  </div>
+                  <div className='flex justify-between'>
+                    <span className='text-neutral-600 font-medium'>
+                      Today&apos;s Appointments
+                    </span>
+                    <span className='font-bold text-blue-600'>12</span>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -188,43 +209,48 @@ export function Sidebar() {
                 <Link key={item.name} href={item.href}>
                   <div
                     className={cn(
-                      'group flex items-center px-3 py-3 text-sm rounded-xl transition-all duration-300 relative overflow-hidden',
+                      'group flex items-center px-4 py-3.5 text-sm rounded-2xl transition-all duration-300 relative overflow-hidden',
                       isActive
-                        ? 'bg-gradient-to-r from-blue-50 via-indigo-50 to-blue-50 text-neutral-800 shadow-lg border border-blue-200/60 font-bold'
-                        : 'text-neutral-600 hover:bg-gradient-to-r hover:from-neutral-50 hover:to-neutral-100 hover:text-neutral-800 font-medium hover:shadow-sm'
+                        ? 'bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white shadow-xl border-0 font-extrabold transform scale-[1.02]'
+                        : 'text-neutral-700 hover:bg-gradient-to-r hover:from-neutral-100 hover:to-neutral-50 hover:text-neutral-900 font-semibold hover:shadow-md hover:scale-[1.01]'
                     )}
                     onClick={() => setSidebarOpen(false)}
                   >
-                    {/* Active indicator line */}
+                    {/* Active indicator glow effect */}
                     {isActive && (
-                      <div className='absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-indigo-600 rounded-r-full' />
+                      <>
+                        <div className='absolute inset-0 bg-gradient-to-r from-blue-400 via-blue-500 to-blue-400 opacity-90 rounded-2xl' />
+                        <div className='absolute left-0 top-0 bottom-0 w-1.5 bg-white rounded-r-full shadow-lg' />
+                      </>
                     )}
 
                     <Icon
                       className={cn(
-                        'flex-shrink-0 h-5 w-5 transition-all duration-300',
+                        'relative z-10 flex-shrink-0 h-5 w-5 transition-all duration-300',
                         isActive
-                          ? 'text-blue-600'
-                          : 'text-neutral-500 group-hover:text-neutral-700'
+                          ? 'text-white drop-shadow-sm'
+                          : 'text-neutral-600 group-hover:text-neutral-800'
                       )}
                     />
                     <span
                       className={cn(
-                        'ml-3 truncate transition-all duration-300',
-                        isActive ? 'font-bold text-neutral-800' : 'font-medium'
+                        'relative z-10 ml-3 truncate transition-all duration-300',
+                        isActive
+                          ? 'font-extrabold text-white drop-shadow-sm tracking-wide'
+                          : 'font-semibold text-neutral-700 group-hover:text-neutral-900'
                       )}
                     >
                       {item.name}
                     </span>
                     {item.badge && (
                       <Badge
-                        variant={isActive ? 'default' : 'outline'}
+                        variant={isActive ? 'secondary' : 'neutral'}
                         size='sm'
                         className={cn(
-                          'ml-auto transition-all duration-300',
+                          'relative z-10 ml-auto transition-all duration-300',
                           isActive
-                            ? 'bg-blue-100 text-blue-700 border-blue-200 font-semibold'
-                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'
+                            ? 'bg-white/20 text-white border-white/30 font-bold backdrop-blur-sm shadow-lg'
+                            : 'bg-neutral-200 text-neutral-700 border-neutral-300 font-semibold hover:bg-neutral-300 hover:text-neutral-800'
                         )}
                       >
                         {item.badge}
@@ -236,16 +262,32 @@ export function Sidebar() {
             })}
           </nav>
 
-          {/* Footer */}
-          <div className='p-4 border-t border-neutral-200'>
-            <div className='flex items-center'>
-              <div className='w-2 h-2 bg-green-500 rounded-full'></div>
-              <span className='ml-2 text-xs text-neutral-600'>
-                System Online
-              </span>
-            </div>
-            <div className='mt-1 text-xs text-neutral-500'>
-              247 active patients
+          {/* Enhanced Mobile Footer */}
+          <div className='p-4 border-t border-neutral-200 bg-gradient-to-r from-neutral-50 to-neutral-100/50'>
+            <div className='space-y-3'>
+              <div className='flex items-center justify-between'>
+                <div className='flex items-center'>
+                  <div className='w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse shadow-lg'></div>
+                  <span className='ml-2.5 text-xs font-bold text-neutral-800'>
+                    System Online
+                  </span>
+                </div>
+                <div className='text-xs font-medium text-green-600'>99.9%</div>
+              </div>
+              <div className='text-xs space-y-1'>
+                <div className='flex justify-between'>
+                  <span className='text-neutral-600 font-medium'>
+                    Active Patients
+                  </span>
+                  <span className='font-bold text-neutral-800'>247</span>
+                </div>
+                <div className='flex justify-between'>
+                  <span className='text-neutral-600 font-medium'>
+                    Today&apos;s Appointments
+                  </span>
+                  <span className='font-bold text-blue-600'>12</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

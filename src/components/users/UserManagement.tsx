@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
+import { Select } from '@/design-system/components/forms/Select';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { Badge } from '@/design-system/components/data-display/Badge';
 import { formatDate } from '@/lib/utils';
@@ -633,41 +634,47 @@ export function UserManagement() {
           </div>
 
           {/* Role Filter */}
-          <select
+          <Select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value as RoleFilter)}
-            className='px-4 py-3 border border-neutral-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400 bg-gradient-to-r from-neutral-50 to-white shadow-inner min-w-[140px]'
-          >
-            <option value='all'>All Roles</option>
-            <option value='admin'>Administrator</option>
-            <option value='doctor'>Doctor</option>
-            <option value='nurse'>Nurse</option>
-            <option value='receptionist'>Receptionist</option>
-          </select>
+            options={[
+              { value: 'all', label: 'All Roles', color: 'default' },
+              { value: 'admin', label: 'Administrator', color: 'purple' },
+              { value: 'doctor', label: 'Doctor', color: 'blue' },
+              { value: 'nurse', label: 'Nurse', color: 'green' },
+              { value: 'receptionist', label: 'Receptionist', color: 'orange' }
+            ]}
+            variant='form'
+            size='md'
+            className='min-w-[140px]'
+          />
 
           {/* Status Filter */}
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className='px-4 py-3 border border-neutral-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-purple-400 bg-gradient-to-r from-neutral-50 to-white shadow-inner min-w-[120px]'
-          >
-            <option value='all'>All Status</option>
-            <option value='active'>Active</option>
-            <option value='inactive'>Inactive</option>
-            <option value='suspended'>Suspended</option>
-          </select>
+            options={[
+              { value: 'all', label: 'All Status', color: 'default' },
+              { value: 'active', label: 'Active', color: 'green' },
+              { value: 'inactive', label: 'Inactive', color: 'default' },
+              { value: 'suspended', label: 'Suspended', color: 'red' }
+            ]}
+            variant='form'
+            size='md'
+            className='min-w-[120px]'
+          />
 
-          {/* View Mode Toggle */}
-          <div className='flex bg-neutral-100 rounded-xl p-1 shadow-inner'>
+          {/* Enhanced View Mode Toggle */}
+          <div className='flex bg-gradient-to-r from-neutral-100 to-neutral-50 rounded-xl p-1.5 shadow-inner border border-neutral-200'>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('list')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'rounded-lg font-bold tracking-wide transition-all duration-300 transform',
                 viewMode === 'list'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
               <List className='w-4 h-4' />
@@ -677,10 +684,10 @@ export function UserManagement() {
               size='sm'
               onClick={() => setViewMode('grid')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'rounded-lg font-bold tracking-wide transition-all duration-300 transform',
                 viewMode === 'grid'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
               <Grid className='w-4 h-4' />

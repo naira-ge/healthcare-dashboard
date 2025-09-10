@@ -103,11 +103,11 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
           <select
             {...register('medicalInfo.bloodType')}
             disabled={disabled}
-            className='w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500'
+            className='w-full px-4 py-3 border-2 border-neutral-200 rounded-xl text-sm font-bold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-neutral-50 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
           >
-            <option value=''>Select blood type</option>
+            <option value='' className='font-bold text-neutral-500 bg-neutral-50 py-2'>Select blood type</option>
             {BLOOD_TYPES.map((type) => (
-              <option key={type} value={type}>
+              <option key={type} value={type} className='font-bold text-neutral-800 bg-white py-2'>
                 {type}
               </option>
             ))}
@@ -122,10 +122,10 @@ export function MedicalInfoStep({ disabled = false }: MedicalInfoStepProps) {
           <select
             {...register('medicalInfo.status')}
             disabled={disabled}
-            className='w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500'
+            className='w-full px-4 py-3 border-2 border-neutral-200 rounded-xl text-sm font-bold text-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:bg-neutral-50 shadow-sm hover:shadow-md transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50'
           >
             {PATIENT_STATUS.map((status) => (
-              <option key={status} value={status}>
+              <option key={status} value={status} className='font-bold text-neutral-800 bg-white py-2'>
                 {status.charAt(0).toUpperCase() + status.slice(1)}
               </option>
             ))}

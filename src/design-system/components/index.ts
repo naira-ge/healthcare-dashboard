@@ -13,9 +13,6 @@ export { Divider } from './atoms/Divider';
 export { Button } from './forms/Button';
 export { Input } from './forms/Input';
 export { Select } from './forms/Select';
-export { Checkbox } from './forms/Checkbox';
-export { Radio } from './forms/Radio';
-export { TextArea } from './forms/TextArea';
 export { FormField } from './forms/FormField';
 
 // Data Display
@@ -42,6 +39,8 @@ export { Container } from './layout/Container';
 export { Stack } from './layout/Stack';
 export { Grid } from './layout/Grid';
 export { Flex } from './layout/Flex';
+export { FilterControls } from './layout/FilterControls';
+export { EntityCard } from './layout/EntityCard';
 
 // Healthcare-specific
 export { PatientStatusBadge } from './healthcare/PatientStatusBadge';

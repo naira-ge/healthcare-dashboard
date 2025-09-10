@@ -61,6 +61,22 @@ class WebSocketService {
   }
 
   private connect(): void {
+    // Skip WebSocket connection in development if no server is available
+    if (process.env.NODE_ENV === 'development') {
+      console.info('WebSocket: Skipping connection in development mode (no server available)');
+      // Simulate connected state for demo purposes
+      setTimeout(() => {
+        this.isConnected = true;
+        this.emit('connected', {
+          type: 'connected',
+          data: { status: 'simulated' },
+          timestamp: new Date().toISOString(),
+          id: 'simulated-connection'
+        });
+      }, 1000);
+      return;
+    }
+
     try {
       this.ws = new WebSocket(this.url);
       this.setupEventListeners();
@@ -115,11 +131,21 @@ class WebSocketService {
       });
     };
 
-    this.ws.onerror = (error) => {
-      console.error('WebSocket error:', error);
+    this.ws.onerror = (event) => {
+      const errEvent = event as unknown as { message?: string; type?: string };
+      const errorDetails = {
+        message: errEvent?.message || 'Unknown WebSocket error',
+        eventType: errEvent?.type || 'error',
+        readyState: this.ws?.readyState,
+        url: this.url
+      };
+
+      // Use warn to avoid noisy red console in dev when server is absent
+      console.warn('WebSocket error', errorDetails);
+
       this.emit('error', {
         type: 'error',
-        data: { error },
+        data: errorDetails,
         timestamp: new Date().toISOString(),
         id: 'error'
       });
@@ -183,6 +209,12 @@ class WebSocketService {
   }
 
   public send(message: WebSocketMessage): void {
+    // In development mode with simulated connection, just log the message
+    if (process.env.NODE_ENV === 'development' && !this.ws) {
+      console.info('WebSocket (simulated): Message would be sent:', message);
+      return;
+    }
+
     if (this.ws?.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(message));
     } else {

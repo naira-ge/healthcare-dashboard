@@ -23,27 +23,33 @@ export function DashboardLayout({ children, className }: DashboardLayoutProps) {
 
   return (
     <GlobalSearchProvider>
-      <div className='min-h-screen bg-neutral-50 flex flex-col'>
+      <div className='h-screen bg-neutral-50 flex flex-col overflow-hidden'>
         {/* Header */}
         <Header />
 
-        <div className='flex flex-1'>
+        <div className='flex flex-1 overflow-hidden'>
           {/* Sidebar */}
           <Sidebar />
 
           {/* Main Content */}
           <main
             className={cn(
-              'flex-1 transition-all duration-300 ease-in-out flex flex-col',
+              'flex-1 transition-all duration-300 ease-in-out flex flex-col overflow-hidden',
               sidebarOpen ? 'lg:ml-64' : 'lg:ml-16',
               'ml-0', // Always full width on mobile
               className
             )}
           >
-            <div className='container mx-auto px-4 py-6 lg:px-8 flex-1'>{children}</div>
-            
-            {/* Footer - Part 2 Requirement */}
-            <Footer />
+            {/* Scrollable Content Area */}
+            <div className='flex-1 overflow-y-auto'>
+              <div className='container mx-auto px-4 py-6 lg:px-8 min-h-full flex flex-col'>
+                {/* Main content that can grow */}
+                <div className='flex-1'>{children}</div>
+
+                {/* Footer - Part 2 Requirement */}
+                <Footer />
+              </div>
+            </div>
           </main>
         </div>
 

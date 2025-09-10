@@ -11,25 +11,29 @@ import { type ComponentProps } from '../types';
 
 const inputVariants = cva(
   [
-    // Base styles
-    'flex w-full rounded-md border bg-white px-3 py-2 text-sm transition-all duration-200',
-    'placeholder:text-neutral-500',
-    'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2',
+    // Enhanced base styles with darker text and better focus states
+    'flex w-full rounded-lg border-2 bg-white px-4 py-3 text-sm font-semibold text-neutral-900 transition-all duration-200',
+    'placeholder:text-neutral-400 placeholder:font-normal',
+    'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 focus:border-blue-500',
     'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-neutral-50',
-    'read-only:cursor-default read-only:bg-neutral-50'
+    'read-only:cursor-default read-only:bg-neutral-50 read-only:border-neutral-200',
+    'hover:border-neutral-400 hover:shadow-sm'
   ],
   {
     variants: {
       state: {
-        default: 'border-neutral-300 hover:border-neutral-400',
-        error: 'border-red-300 focus:ring-red-500',
-        success: 'border-green-300 focus:ring-green-500',
-        warning: 'border-yellow-300 focus:ring-yellow-500'
+        default: 'border-neutral-300 focus:border-blue-500 focus:ring-blue-100',
+        error:
+          'border-red-400 focus:ring-red-100 focus:border-red-500 bg-red-50/30',
+        success:
+          'border-green-400 focus:ring-green-100 focus:border-green-500 bg-green-50/30',
+        warning:
+          'border-yellow-400 focus:ring-yellow-100 focus:border-yellow-500 bg-yellow-50/30'
       },
       size: {
-        sm: 'h-8 px-2 text-xs',
-        md: 'h-10 px-3 text-sm',
-        lg: 'h-12 px-4 text-base'
+        sm: 'h-9 px-3 text-xs font-medium',
+        md: 'h-11 px-4 text-sm font-semibold',
+        lg: 'h-13 px-5 text-base font-semibold'
       }
     },
     defaultVariants: {
@@ -39,22 +43,25 @@ const inputVariants = cva(
   }
 );
 
-const labelVariants = cva('block text-sm font-medium text-neutral-700 mb-1.5', {
-  variants: {
-    required: {
-      true: "after:content-['*'] after:ml-1 after:text-red-500",
-      false: ''
+const labelVariants = cva(
+  'block text-sm font-bold text-neutral-800 mb-2 tracking-wide',
+  {
+    variants: {
+      required: {
+        true: "after:content-['*'] after:ml-1 after:text-red-500 after:font-bold",
+        false: ''
+      },
+      disabled: {
+        true: 'text-neutral-400 font-medium',
+        false: ''
+      }
     },
-    disabled: {
-      true: 'text-neutral-400',
-      false: ''
+    defaultVariants: {
+      required: false,
+      disabled: false
     }
-  },
-  defaultVariants: {
-    required: false,
-    disabled: false
   }
-});
+);
 
 export interface InputProps
   extends Omit<ComponentProps<'input'>, 'size'>,
@@ -102,12 +109,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const state = propState || (error ? 'error' : 'default');
 
     // Determine input type based on password visibility
-    const inputType =
-      showPasswordToggle && type === 'password'
-        ? showPassword
-          ? 'text'
-          : 'password'
-        : type;
+    const inputType = (() => {
+      if (showPasswordToggle && type === 'password') {
+        return showPassword ? 'text' : 'password';
+      }
+      return type;
+    })();
 
     // Determine which icon to show on the right
     const getRightIcon = () => {
@@ -212,17 +219,17 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {error && (
           <p
             id={errorId}
-            className='mt-1.5 text-sm text-red-600 flex items-center gap-1'
+            className='mt-2 text-sm font-semibold text-red-700 flex items-center gap-1.5'
             role='alert'
           >
-            <AlertCircle className='w-3 h-3 flex-shrink-0' aria-hidden='true' />
+            <AlertCircle className='w-4 h-4 flex-shrink-0' aria-hidden='true' />
             {error}
           </p>
         )}
 
         {/* Help text */}
         {helpText && !error && (
-          <p id={helpId} className='mt-1.5 text-sm text-neutral-500'>
+          <p id={helpId} className='mt-2 text-sm font-medium text-neutral-600'>
             {helpText}
           </p>
         )}

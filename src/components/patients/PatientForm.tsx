@@ -58,7 +58,7 @@ const getFormTitle = (mode: 'create' | 'edit' | 'view'): string => {
   }
 };
 
-// Helper function to get step button class
+// Helper function to get step button class with enhanced active styling
 const getStepButtonClass = (
   index: number,
   currentStep: number,
@@ -66,21 +66,21 @@ const getStepButtonClass = (
   mode: 'create' | 'edit' | 'view'
 ): string => {
   const baseClass =
-    'flex-1 min-w-0 text-center px-3 py-2 rounded-lg text-sm font-medium transition-colors';
+    'flex-1 min-w-0 text-center px-4 py-3 rounded-xl text-sm font-bold tracking-wide transition-all duration-300 border-2';
 
   if (index === currentStep) {
-    return `${baseClass} bg-primary-100 text-primary-700 border border-primary-300`;
+    return `${baseClass} bg-gradient-to-r from-blue-500 via-blue-600 to-blue-500 text-white border-blue-400 shadow-lg font-extrabold transform scale-[1.02]`;
   }
 
   if (completedSteps.has(index)) {
-    return `${baseClass} bg-success-100 text-success-700 hover:bg-success-200`;
+    return `${baseClass} bg-gradient-to-r from-green-100 via-green-50 to-green-100 text-green-800 border-green-300 hover:from-green-200 hover:to-green-100 font-bold shadow-sm`;
   }
 
   if (index < currentStep || mode === 'view') {
-    return `${baseClass} bg-neutral-100 text-neutral-600 hover:bg-neutral-200`;
+    return `${baseClass} bg-gradient-to-r from-neutral-100 via-neutral-50 to-neutral-100 text-neutral-700 border-neutral-300 hover:from-neutral-200 hover:to-neutral-100 font-semibold`;
   }
 
-  return `${baseClass} bg-neutral-50 text-neutral-400 cursor-not-allowed`;
+  return `${baseClass} bg-neutral-50 text-neutral-500 border-neutral-200 font-medium cursor-not-allowed`;
 };
 
 const FORM_STEPS: FormStep[] = [

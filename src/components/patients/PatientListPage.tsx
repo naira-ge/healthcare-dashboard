@@ -30,6 +30,8 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/design-system/components/forms/Button';
+import { Select } from '@/design-system/components/forms/Select';
+import { FilterControls } from '@/design-system/components/layout/FilterControls';
 import { SearchInput } from '@/design-system/components/complex/SearchInput';
 import { PatientStatusBadge } from '@/design-system/components/healthcare/PatientStatusBadge';
 import { UrgencyIndicator } from '@/design-system/components/healthcare/UrgencyIndicator';
@@ -520,18 +522,18 @@ export function PatientListPage() {
 
           <div className='flex items-center space-x-3'>
             <Link href='/patients/new'>
-              <Button className='flex items-center space-x-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/25 font-semibold'>
-                <Plus className='w-4 h-4' />
-                <span>Add Patient</span>
+              <Button className='inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg shadow-blue-500/25 font-semibold px-4 py-2 h-auto'>
+                <Plus className='w-4 h-4 flex-shrink-0' />
+                <span className='whitespace-nowrap'>Add Patient</span>
               </Button>
             </Link>
 
             <Button
               variant='outline'
-              className='flex items-center space-x-2 border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold'
+              className='inline-flex items-center gap-2 border-blue-200 text-blue-700 hover:bg-blue-50 font-semibold px-4 py-2 h-auto'
             >
-              <Download className='w-4 h-4' />
-              <span>Export</span>
+              <Download className='w-4 h-4 flex-shrink-0' />
+              <span className='whitespace-nowrap'>Export</span>
             </Button>
           </div>
         </div>
@@ -554,44 +556,47 @@ export function PatientListPage() {
           </div>
 
           {/* Status Filter */}
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            className='px-4 py-3 border border-neutral-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-blue-400 bg-gradient-to-r from-neutral-50 to-white shadow-inner min-w-[140px]'
-          >
-            <option value='all'>All Status</option>
-            <option value='active'>Active</option>
-            <option value='inactive'>Inactive</option>
-            <option value='critical'>Critical</option>
-          </select>
+            options={[
+              { value: 'all', label: 'All Status', color: 'default' },
+              { value: 'active', label: 'Active', color: 'green' },
+              { value: 'inactive', label: 'Inactive', color: 'default' },
+              { value: 'critical', label: 'Critical', color: 'red' }
+            ]}
+            variant='healthcare'
+            size='md'
+            className='min-w-[140px]'
+          />
 
-          {/* View Mode Toggle */}
-          <div className='flex bg-neutral-100 rounded-xl p-1 shadow-inner'>
+          {/* Enhanced View Mode Toggle */}
+          <div className='flex bg-gradient-to-r from-neutral-100 to-neutral-50 rounded-xl p-1.5 shadow-inner border border-neutral-200'>
             <Button
               variant={viewMode === 'list' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('list')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'inline-flex items-center gap-2 rounded-lg font-bold tracking-wide transition-all duration-300 transform px-3 py-2',
                 viewMode === 'list'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
-              <List className='w-4 h-4' />
+              <List className='w-4 h-4 flex-shrink-0' />
             </Button>
             <Button
               variant={viewMode === 'grid' ? 'default' : 'ghost'}
               size='sm'
               onClick={() => setViewMode('grid')}
               className={cn(
-                'rounded-lg font-semibold transition-all duration-200',
+                'inline-flex items-center gap-2 rounded-lg font-bold tracking-wide transition-all duration-300 transform px-3 py-2',
                 viewMode === 'grid'
-                  ? 'bg-white shadow-sm text-neutral-800'
-                  : 'text-neutral-600 hover:text-neutral-800'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg font-extrabold scale-105'
+                  : 'text-neutral-700 hover:text-neutral-900 hover:bg-white/80 font-semibold'
               )}
             >
-              <Grid className='w-4 h-4' />
+              <Grid className='w-4 h-4 flex-shrink-0' />
             </Button>
           </div>
         </div>
